@@ -1,0 +1,112 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHATUG REAL</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<style>body{margin:0;font-family:Arial;background:#FFF3E0;padding-bottom:70px}.top{background:linear-gradient(90deg,#7B1FA2,#FF4081,#FF9800);color:#fff;padding:14px;text-align:center;font-size:22px;font-weight:900}.c{background:#fff;border-radius:16px;padding:14px;margin:12px;box-shadow:0 2px 10px #ddd;border-left:5px solid #FF4081}.i{width:100%;padding:13px;margin:6px 0;border:2px solid #E1BEE7;border-radius:12px;font-size:16px;box-sizing:border-box}.b{background:linear-gradient(90deg,#7B1FA2,#FF4081);color:#fff;border:none;padding:14px;width:100%;border-radius:12px;font-weight:900;font-size:16px}.b2{background:linear-gradient(90deg,#00C853,#FFD600);color:#111}.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:2px solid #FF4081}.nav button{flex:1;padding:11px 2px;border:none;background:#fff;font-weight:800;font-size:11px}.p{display:none}.p.a{display:block}.msg{background:#E1BEE7;padding:9px;border-radius:14px;margin:6px 0;max-width:85%;float:right;clear:both}.msg2{background:#FFF9C4;padding:9px;border-radius:14px;margin:6px 0;max-width:85%;float:left;clear:both}</style></head><body>
+<div class="top">🌈 CHATUG REAL 🇺🇬</div>
+<div id="regScreen" class="c" style="display:none"><h2>📝 Register Once</h2><p>Register ONCE. You will login forever with this Number + Password.</p><input id="rName" class="i" placeholder="Your Name e.g. Ryan"><input id="rPhone" class="i" type="tel" placeholder="Phone e.g. 0771234567"><input id="rPass" class="i" type="password" placeholder="Create Password 6+ chars"><button class="b" onclick="doRegister()">REGISTER ✅</button><p id="rMsg"></p><p style="text-align:center">Already registered? <b onclick="showLogin()" style="color:#FF4081">Login Here</b></p></div>
+<div id="loginScreen" class="c" style="display:none"><h2>🔐 Login</h2><p>Login with SAME Number + Password you registered with.</p><input id="lPhone" class="i" type="tel" placeholder="Phone e.g. 0771234567"><input id="lPass" class="i" type="password" placeholder="Password"><button class="b" onclick="doLogin()">LOGIN ✅</button><p id="lMsg"></p><p style="text-align:center">New here? <b onclick="showRegister()" style="color:#FF4081">Register Once</b></p></div>
+<div id="app" style="display:none">
+<div class="c">Welcome <b id="uName"></b> • <span id="uPhone"></span> <button onclick="doLogout()" style="float:right">Logout</button></div>
+<div id="m" class="p a"><div class="c"><b>🛒 Post Product (Real - Everyone Sees)</b><input id="pn" class="i" placeholder="Shoes"><input id="pp" class="i" type="number" placeholder="300000"><button class="b" onclick="postP()">POST PRODUCT</button><p id="pmsg"></p></div><div id="list" class="c">Loading real products...</div><div class="c"><b>💰 My Earnings: <span id="earn">0</span> UGX</b><br><button class="b b2" onclick="testBuy()">🤑 TEST BUY +15,000</button></div></div>
+<div id="ch" class="p"><div class="c"><b>💬 Real Chats</b><div id="chatBox"></div><input id="ct" class="i" placeholder="Message..."><button class="b" onclick="sendChat()">Send 💬 😊 📎 📷 🎤</button><br><br><button class="b" onclick="alert('Video Call - Next Step: Agora')">📹 Video Call</button><button class="b b2" onclick="alert('Audio Call - Next Step: Agora')">🎤 Audio Call</button></div></div>
+<div id="lv" class="p"><div class="c"><h2>🔴 LIVE</h2><p id="liveTxt">No one live</p><button class="b" onclick="goLive()">📹 GO LIVE</button></div></div>
+<div id="wl" class="p"><div class="c"><h2>💰 Wallet</h2><p>Earnings: <b id="earn2">0</b> UGX</p><button class="b b2" onclick="alert('Withdraw Request Sent!')">Withdraw</button></div></div>
+<div class="nav"><button onclick="showTab('m',this)">🛒 Market</button><button onclick="showTab('ch',this)">💬 Chats</button><button onclick="showTab('lv',this)">🔴 Live</button><button onclick="showTab('wl',this)">💰 Wallet</button></div>
+</div>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA7MUb4g6FEM5_Sc4Fkw67SZGRbQzcsjps",
+  authDomain: "chatug-c1415.firebaseapp.com",
+  projectId: "chatug-c1415",
+  storageBucket: "chatug-c1415.firebasestorage.app",
+  messagingSenderId: "889906784727",
+  appId: "1:889906784727:web:3001879352e571928c4392",
+  measurementId: "G-8N6HL2ZY97"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let myPhone="", myName="";
+function phoneToEmail(p){ return p.replace(/[^0-9]/g,'') + "@chatug.ug"; }
+function showRegister(){ document.getElementById('regScreen').style.display='block'; document.getElementById('loginScreen').style.display='none'; }
+function showLogin(){ document.getElementById('regScreen').style.display='none'; document.getElementById('loginScreen').style.display='block'; }
+async function doRegister(){
+  let name=document.getElementById('rName').value.trim();
+  let phone=document.getElementById('rPhone').value.trim();
+  let pass=document.getElementById('rPass').value;
+  if(!name||!phone||pass.length<6){ document.getElementById('rMsg').innerText='Fill Name, Phone, Password 6+ chars'; return; }
+  try{
+    let user = await auth.createUserWithEmailAndPassword(phoneToEmail(phone), pass);
+    await db.collection('users').doc(user.user.uid).set({name:name, phone:phone, earnings:0, created: new Date()});
+    localStorage.setItem('chatug_registered','yes');
+    alert('REGISTERED SUCCESS! Now Login with same Number + Password');
+    showLogin(); document.getElementById('lPhone').value=phone;
+  }catch(e){ document.getElementById('rMsg').innerText='Error: '+e.message; }
+}
+async function doLogin(){
+  let phone=document.getElementById('lPhone').value.trim();
+  let pass=document.getElementById('lPass').value;
+  try{
+    let user = await auth.signInWithEmailAndPassword(phoneToEmail(phone), pass);
+    let doc = await db.collection('users').doc(user.user.uid).get();
+    myName = doc.data().name; myPhone = doc.data().phone;
+    document.getElementById('uName').innerText=myName;
+    document.getElementById('uPhone').innerText=myPhone;
+    document.getElementById('regScreen').style.display='none';
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('app').style.display='block';
+    loadProducts(); loadChats(); loadEarnings();
+  }catch(e){ document.getElementById('lMsg').innerText='Wrong Number or Password! '+e.message; }
+}
+function doLogout(){ auth.signOut(); location.reload(); }
+function showTab(id,el){ document.querySelectorAll('.p').forEach(p=>p.classList.remove('a')); document.getElementById(id).classList.add('a'); }
+async function postP(){
+  let n=document.getElementById('pn').value; let p=parseInt(document.getElementById('pp').value);
+  if(!n||!p){ alert('Type Name + Price'); return; }
+  await db.collection('products').add({name:n, price:p, seller:myName, phone:myPhone, time:new Date()});
+  document.getElementById('pmsg').innerText='✅ REAL POSTED! Everyone will see it';
+  document.getElementById('pn').value=''; document.getElementById('pp').value='';
+}
+function loadProducts(){
+  db.collection('products').orderBy('time','desc').onSnapshot(snap=>{
+    let h=''; snap.forEach(d=>{ let x=d.data(); h+='<div style="border-bottom:1px solid #eee;padding:8px"><b>'+x.name+'</b> - '+x.price+' UGX<br><small>Seller: '+x.seller+' ('+x.phone+')</small><br><button class=b onclick="buyProduct(\''+d.id+'\','+x.price+')">Buy 🔒</button></div>'; });
+    document.getElementById('list').innerHTML = h || 'No products yet. Be first!';
+  });
+}
+async function buyProduct(id,price){
+  let fee=Math.round(price*0.05);
+  let u = auth.currentUser;
+  let doc = await db.collection('users').doc(u.uid).get();
+  let newEarn = (doc.data().earnings||0)+fee;
+  await db.collection('users').doc(u.uid).update({earnings:newEarn});
+  document.getElementById('earn').innerText=newEarn; document.getElementById('earn2').innerText=newEarn;
+  alert('Bought REAL! CEO Earned '+fee+' UGX');
+}
+function loadEarnings(){
+  let u=auth.currentUser; if(!u) return;
+  db.collection('users').doc(u.uid).onSnapshot(d=>{ document.getElementById('earn').innerText=d.data().earnings||0; document.getElementById('earn2').innerText=d.data().earnings||0; });
+}
+async function sendChat(){
+  let t=document.getElementById('ct').value; if(!t) return;
+  await db.collection('chats').add({from:myName, phone:myPhone, text:t, time:new Date()});
+  document.getElementById('ct').value='';
+}
+function loadChats(){
+  db.collection('chats').orderBy('time','asc').limit(50).onSnapshot(snap=>{
+    let h=''; snap.forEach(d=>{ let x=d.data(); let cls = x.phone===myPhone ? 'msg' : 'msg2'; h+='<div class="'+cls+'"><b>'+x.from+':</b> '+x.text+' ✓✓</div><div style="clear:both"></div>'; });
+    document.getElementById('chatBox').innerHTML=h;
+  });
+}
+async function testBuy(){
+  let u=auth.currentUser; let doc=await db.collection('users').doc(u.uid).get(); let ne=(doc.data().earnings||0)+15000; await db.collection('users').doc(u.uid).update({earnings:ne}); alert('TEST +15,000 UGX SAVED ON SERVER!');
+}
+function goLive(){ document.getElementById('liveTxt').innerText='🔴 YOU ARE LIVE!'; alert('Live started - Real streaming needs Agora, we add next step'); }
+auth.onAuthStateChanged(async (user)=>{
+  if(user){
+    let doc=await db.collection('users').doc(user.uid).get();
+    if(doc.exists){ myName=doc.data().name; myPhone=doc.data().phone; document.getElementById('uName').innerText=myName; document.getElementById('uPhone').innerText=myPhone; document.getElementById('app').style.display='block'; loadProducts(); loadChats(); loadEarnings(); return; }
+  }
+  if(localStorage.getItem('chatug_registered')==='yes'){ showLogin(); } else { showRegister(); }
+});
+</script></body></html>
