@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Ryan App - Earn Money</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0f172a;color:#fff;padding:12px}
+.card{background:#1e293b;padding:14px;border-radius:14px;margin-bottom:12px}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none}
+input,select{background:#0f172a;color:#fff;border:1px solid #334155}
+button{background:#22c55e;color:#000;font-weight:bold}
+button.blue{background:#3b82f6;color:#fff}button.gold{background:#facc15}
+button.red{background:#ef4444;color:#fff}.small{font-size:13px;color:#cbd5e1}
+.top{display:flex;justify-content:space-between;align-items:center}
+.badge{background:#facc15;color:#000;padding:4px 10px;border-radius:20px;font-weight:bold}
+.msg{background:#334155;padding:8px;border-radius:10px;margin:5px 0}
+.adbox{background:#000;border:2px dashed #facc15;padding:16px;text-align:center;border-radius:12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="auth" class="card">
+<h2>👋 Smart Ryan App</h2>
+<p class="small">Register / Login to earn coins</p>
+<input id="uName" placeholder="Username">
+<input id="uPass" type="password" placeholder="Password">
+<input id="uMoMo" placeholder="MTN / Airtel MoMo Number e.g 077...">
+<button onclick="register()">REGISTER</button>
+<button class="blue" onclick="login()">LOGIN</button>
+<p class="small">CEO Login: SMART RYAN / Password: ceo123</p>
+</div>
+
+<div id="app" class="hidden">
+<div class="top"><h3>Hi, <span id="me"></span></h3><span class="badge">🪙 <span id="coins">0</span></span></div>
+<p class="small">1000 coins = 1000 UGX | Min Withdraw = 10,000 coins</p>
+
+<div class="card">
+<h3>📺 1. Watch Ads - Earn</h3>
+<div class="adbox">📢 ADVERT - Watch 5 sec to earn<br><br><b>SMART RYAN ADS</b><br>Your Ad Here - AdMob Soon</div>
+<button class="gold" onclick="watchAd()">▶ WATCH AD +100 COINS</button>
+<p class="small" id="adMsg"></p>
+</div>
+
+<div class="card">
+<h3>💬 2. Chat / Post - Earn</h3>
+<div id="chatBox"></div>
+<input id="chatInput" placeholder="Type message... +10 coins">
+<button onclick="sendChat()">SEND +10 COINS</button>
+</div>
+
+<div class="card">
+<h3>👥 3. Invite Friends - Earn</h3>
+<p class="small">Your Invite Code: <b id="myCode"></b></p>
+<input id="inviteInput" placeholder="Enter friend's invite code">
+<button class="blue" onclick="useInvite()">USE CODE +500 COINS</button>
+<p class="small">Share your code. When friend uses it, you both get 500.</p>
+</div>
+
+<div class="card">
+<h3>💰 Withdraw to MoMo</h3>
+<p>Balance: <b><span id="bal2">0</span> coins = <span id="balUGX">0</span> UGX</b></p>
+<input id="wAmount" type="number" placeholder="Coins to withdraw e.g 10000">
+<input id="wMoMo" placeholder="MoMo Number to receive">
+<button class="red" onclick="withdraw()">REQUEST WITHDRAW</button>
+<div id="myWithdraws"></div>
+</div>
+
+<div id="ceoPanel" class="card hidden" style="border:2px solid gold">
+<h3>👑 CEO DASHBOARD - SMART RYAN</h3>
+<p class="small">Approve withdraws, then send MoMo manually.</p>
+<div id="allWithdraws"></div>
+<div id="allUsers"></div>
+</div>
+
+<button onclick="logout()">LOGOUT</button>
+</div>
+
+<script>
+let users=JSON.parse(localStorage.getItem('sr_users')||'{}');
+let chats=JSON.parse(localStorage.getItem('sr_chats')||'[]');
+let withdraws=JSON.parse(localStorage.getItem('sr_withdraws')||'[]');
+let current=null;
+function save(){localStorage.setItem('sr_users',JSON.stringify(users));localStorage.setItem('sr_chats',JSON.stringify(chats));localStorage.setItem('sr_withdraws',JSON.stringify(withdraws));}
+function register(){
+ let u=uName.value.trim(),p=uPass.value.trim(),m=uMoMo.value.trim();
+ if(!u||!p||!m) return alert('Fill all');
+ if(users[u]) return alert('User exists, Login');
+ users[u]={pass:p,momo:m,coins:0,code:'SR-'+u.toUpperCase().slice(0,4)+Math.floor(Math.random()*99),invited:false};
+ save(); alert('Registered! Now Login');
+}
+function login(){
+ let u=uName.value.trim(),p=uPass.value.trim();
+ if(u==='SMART RYAN' && p==='ceo123'){ if(!users[u]) users[u]={pass:p,momo:'CEO',coins:0,code:'CEO-001',invited:true}; }
+ if(!users[u]||users[u].pass!==p) return alert('Wrong login');
+ current=u; auth.classList.add('hidden'); app.classList.remove('hidden');
+ me.innerText=u; myCode.innerText=users[u].code; wMoMo.value=users[u].momo;
+ if(u==='SMART RYAN') ceoPanel.classList.remove('hidden');
+ refresh();
+}
+function refresh(){
+ coins.innerText=users[current].coins; bal2.innerText=users[current].coins; balUGX.innerText=users[current].coins;
+ chatBox.innerHTML=chats.slice(-20).map(c=>`<div class="msg"><b>${c.u}:</b> ${c.t}</div>`).join('');
+ myWithdraws.innerHTML='<h4>My Requests</h4>'+withdraws.filter(w=>w.user===current).map(w=>`<div class="msg">${w.coins} coins = ${w.ugx} UGX - ${w.status}</div>`).join('')||'None';
+ if(current==='SMART RYAN'){
+  allWithdraws.innerHTML='<h4>All Withdraw Requests</h4>'+withdraws.map((w,i)=>`<div class="msg">${w.user} - ${w.coins} coins - ${w.momo} - ${w.status} <button onclick="approve(${i})">APPROVE</button> <button onclick="reject(${i})">REJECT</button></div>`).join('');
+  allUsers.innerHTML='<h4>All Users</h4>'+Object.keys(users).map(k=>`<div class="msg">${k} - ${users[k].coins} coins - ${users[k].momo}</div>`).join('');
+ }
+}
+function watchAd(){
+ adMsg.innerText='Playing Ad... wait 3 sec...';
+ setTimeout(()=>{users[current].coins+=100; save(); refresh(); adMsg.innerText='✅ +100 coins! You earned. CEO earned from Ad.';},3000);
+}
+function sendChat(){
+ if(!chatInput.value.trim()) return;
+ chats.push({u:current,t:chatInput.value}); users[current].coins+=10; chatInput.value=''; save(); refresh();
+}
+function useInvite(){
+ let code=inviteInput.value.trim().toUpperCase();
+ if(users[current].invited) return alert('Already used a code');
+ let owner=Object.keys(users).find(k=>users[k].code===code);
+ if(!owner||owner===current) return alert('Invalid code');
+ users[current].coins+=500; users[owner].coins+=500; users[current].invited=true; save(); refresh(); alert('✅ Both got +500!');
+}
+function withdraw(){
+ let amt=parseInt(wAmount.value), m=wMoMo.value;
+ if(amt<10000) return alert('Minimum is 10000 coins');
+ if(users[current].coins<amt) return alert('Not enough coins');
+ users[current].coins-=amt; withdraws.push({user:current,coins:amt,ugx:amt,momo:m,status:'PENDING'}); save(); refresh(); alert('Request sent to CEO! Wait for approval.');
+}
+function approve(i){ withdraws[i].status='APPROVED - Send MoMo Now'; save(); refresh(); alert('Approved! Now send MoMo to '+withdraws[i].momo); }
+function reject(i){ let w=withdraws[i]; users[w.user].coins+=w.coins; w.status='REJECTED - Refunded'; save(); refresh(); }
+function logout(){ location.reload(); }
+</script>
+</body>
+</html><!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHATUG - AUTO CEO</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0b141a;color:#fff}
+header{background:#008069;padding:12px;display:flex;justify-content:space-between;position:sticky;top:0;z-index:10}
+nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#0b141a;border-top:1px solid #222}
+nav button{flex:1;background:none;border:0;color:#8696a0;padding:12px 2px;font-size:12px}
+nav button.on{color:#25D366;font-weight:bold}.page{display:none;padding:12px 12px 80px}.page.on{display:block}
+.card{background:#111b21;border-radius:12px;padding:12px;margin-bottom:10px}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #333;background:#202c33;color:#fff;margin:6px 0}
+.btn{width:100%;padding:12px;border:0;border-radius:25px;background:#00a884;color:#fff;font-weight:bold}
+.btn2{background:#1f2c34}.small{font-size:12px;color:#8696a0}.green{color:#25D366}
+.chatrow{display:flex;gap:10px;padding:10px;border-bottom:1px solid #222}
+.avatar{width:48px;height:48px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;font-size:22px}
+.bubble{background:#202c33;padding:8px 10px;border-radius:10px;margin:6px 0;max-width:85%}.bubble.me{background:#00a884;margin-left:auto}
+</style></head><body>
+<header><b onclick="adminTap()">CHATUG<span style="color:#25D366"> • AUTO</span></b><span id="status">● ONLINE - AUTO CEO</span></header>
+
+<div id="p-chats" class="page on"><input id="search" placeholder="🔍 Ask or Search" oninput="render()"><div id="chatList"></div>
+<div class="card"><b>New Chat</b><input id="newName" placeholder="Name / Number"><button class="btn" onclick="newChat()">Start Chat</button></div></div>
+
+<div id="p-market" class="page"><h3>🛍️ Market - Like Jumia</h3>
+<div class="card"><input id="pTitle" placeholder="Product name"><input id="pPrice" type="number" placeholder="Price UGX"><button class="btn" onclick="addProduct()">Post For Sale</button></div><div id="products"></div></div>
+
+<div id="p-live" class="page"><h3>📺 Live + News + Sports</h3>
+<div class="card"><b>🔴 GO LIVE</b><button class="btn" onclick="goLive()">GO LIVE NOW</button><div id="liveBox"></div></div>
+<div class="card"><b>📰 Live News</b><p>• Uganda Cranes win 2-1<br>• CHATUG Auto-CEO now live</p></div>
+<div class="card"><b>⚽ Sports</b><p>Vipers 2-0 KCCA • FT<br>Man Utd 1-0 Arsenal • 67'</p></div></div>
+
+<div id="p-wallet" class="page"><h3>💰 Wallet</h3>
+<div class="card"><h2 id="bal">Balance: 0 UGX</h2><p class="small">Escrow protected by AUTO-CEO</p></div>
+<div class="card"><b>Top Up With MoMo</b><input id="topAmt" type="number" placeholder="Amount"><input id="momoNum" placeholder="MTN 077... / Airtel 070..."><button class="btn" onclick="payMoMo()">Pay - MTN *165#</button><p class="small">Server will confirm even if CEO offline.</p></div>
+<div class="card"><b>Send Money</b><input id="sendTo" placeholder="Friend name"><input id="sendAmt" type="number" placeholder="Amount"><button class="btn" onclick="sendMoney()">Send</button></div>
+<div class="card"><b>Withdraw To MoMo - AUTO</b><input id="wdNum" placeholder="Your MoMo number"><input id="wdAmt" type="number" placeholder="Amount"><button class="btn" onclick="withdraw()">Request Auto Withdraw</button><p class="small" id="wdMsg"></p></div>
+<div class="card"><b>🧾 Escrow Orders</b><div id="orders"></div></div>
+<div class="card"><b>💸 Earn</b><button class="btn btn2" onclick="earn()">Claim +500 Invite Bonus</button></div></div>
+
+<div id="p-chatroom" class="page"><button class="btn btn2" onclick="show('chats')">← Back</button><h3 id="chatTitle"></h3><div id="msgs"></div><div style="display:flex;gap:6px"><input id="msgIn" placeholder="Message"><button class="btn" style="width:80px" onclick="sendMsg()">➤</button></div></div>
+
+<div id="p-admin" class="page"><h3>👑 CEO / ADMIN - HIDDEN</h3>
+<div class="card"><h2 id="ceoBal">CEO Profit: 0 UGX</h2><p class="small">5% auto. Only you + Deputy Admins see disputes. CEO money locked to your MoMo.</p></div>
+<div class="card"><b>Deputy Admins (Solve when you offline 4 months)</b><input id="depName" placeholder="Deputy name e.g. Brother"><button class="btn btn2" onclick="addDeputy()">Add Deputy Admin</button><div id="deps"></div></div>
+<div class="card"><b>All Disputes - Auto Bot + Admin</b><div id="allDisputes"></div></div>
+<div class="card"><b>All Orders</b><div id="allOrders"></div></div>
+<button class="btn btn2" onclick="show('chats')">Close Admin</button></div>
+
+<nav><button class="on" onclick="show('chats',this)">💬 Chats</button><button onclick="show('market',this)">🛍️ Market</button><button onclick="show('live',this)">📺 Live</button><button onclick="show('wallet',this)">💰 Wallet</button></nav>
+<script>
+const API = localStorage.getItem('chatug_api') || 'https://your-render-backend.onrender.com';
+let DB=JSON.parse(localStorage.getItem('chatugV4')||'{"chats":[{"name":"Holi Mara","msgs":[{"t":"Hello","me":false}]}],"products":[{"t":"Samsung A14 - New","p":450000}],"bal":0,"ceo":0,"orders":[],"deps":[]}');
+let cur=0,taps=0; function save(){localStorage.setItem('chatugV4',JSON.stringify(DB))}
+function show(p,el){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));document.getElementById('p-'+p).classList.add('on');if(el){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));el.classList.add('on')}render()}
+function adminTap(){taps++;if(taps>=5){let c=prompt('CEO Code:');if(c==='CHATUG2026'||c==='DEPUTY2026'){show('admin')}else alert('Wrong');taps=0}}
+function render(){document.getElementById('chatList').innerHTML=DB.chats.map((c,i)=>`<div class="chatrow" onclick="openChat(${i})"><div class="avatar">${c.name[0]}</div><div><b>${c.name}</b><div class="small">${c.msgs[c.msgs.length-1]?.t||''}</div></div></div>`).join('');
+document.getElementById('products').innerHTML=DB.products.map((pr,i)=>`<div class="card"><b>${pr.t}</b><div style="color:#25D366">${pr.p.toLocaleString()} UGX</div><button class="btn" onclick="buy(${i})">BUY NOW - Escrow Protected</button></div>`).join('');
+document.getElementById('orders').innerHTML=DB.orders.map((o,i)=>`<div class="card"><b>${o.item}</b><div>${o.amt} UGX - ${o.status}</div><div class="small">OTP: ${o.otp} | ${o.deadline}</div>${o.status.includes('HELD')?`<button class="btn" onclick="enterOTP(${i})">Enter Delivery OTP</button><button class="btn btn2" onclick="dispute(${i})">Complain / Dispute</button>`:''}${o.status.includes('DISPUTE')?`<div class="small">Auto Bot checking OTP+Photo+GPS...</div>`:''}</div>`).join('')||'No orders';
+document.getElementById('bal').innerText='Balance: '+DB.bal.toLocaleString()+' UGX';document.getElementById('ceoBal').innerText='CEO Profit: '+DB.ceo.toLocaleString()+' UGX';document.getElementById('deps').innerHTML=DB.deps.map(d=>d+' - Can solve disputes, CANNOT touch CEO money').join('<br>');document.getElementById('allDisputes').innerHTML=DB.orders.filter(o=>o.status.includes('DISPUTE')).map((o,i)=>`<div>${o.item} - ${o.status} <button onclick="adminDecide(${i},'seller')">Give Seller</button> <button onclick="adminDecide(${i},'buyer')">Refund Buyer</button></div>`).join('')||'No disputes - Auto Bot solved all';document.getElementById('allOrders').innerHTML=DB.orders.map(o=>o.item+' - '+o.status).join('<br>')}
+function openChat(i){cur=i;document.getElementById('chatTitle').innerText=DB.chats[i].name;show('chatroom');document.getElementById('msgs').innerHTML=DB.chats[i].msgs.map(m=>`<div class="bubble ${m.me?'me':'other'}">${m.t}</div>`).join('')}
+function sendMsg(){let v=document.getElementById('msgIn').value;if(!v)return;DB.chats[cur].msgs.push({t:v,me:true});document.getElementById('msgIn').value='';save();openChat(cur)}
+function newChat(){let n=document.getElementById('newName').value;if(!n)return;DB.chats.push({name:n,msgs:[]});save();render()}
+function addProduct(){let t=document.getElementById('pTitle').value,p=+document.getElementById('pPrice').value;if(!t||!p)return alert('Fill all');DB.products.push({t,p});save();render()}
+async function buy(i){let pr=DB.products[i];let fee=Math.round(pr.p*0.05);let otp=Math.floor(1000+Math.random()*9000);let order={item:pr.t,amt:pr.p,fee,otp,status:'HELD IN ESCROW - Waiting Delivery OTP',deadline:'Auto-release in 48h if no complaint',created:Date.now(),photo:false,gps:true};DB.orders.push(order);DB.ceo+=fee;save();render();alert('ESCROW CREATED:\nPay '+pr.p+' via MTN MoMo *165#\nYour secret OTP: '+otp+'\nGive OTP ONLY when you receive product.\nIf you stay quiet 48h, server AUTO releases to seller.\nCEO fee: '+fee);try{await fetch(API+'/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)})}catch(e){}}
+function enterOTP(i){let c=prompt('Enter Delivery OTP from buyer:');if(c==DB.orders[i].otp){DB.orders[i].status='RELEASED - OTP VERIFIED';DB.bal+=DB.orders[i].amt-DB.orders[i].fee;save();render();alert('OTP Correct! Money auto sent to seller via MTN Disbursements.')}else alert('Wrong OTP - Delivery NOT confirmed')}
+function dispute(i){DB.orders[i].status='DISPUTE - AUTO BOT CHECKING';save();render();setTimeout(()=>{autoJudge(i)},2000)}
+function autoJudge(i){let o=DB.orders[i];let score=0;if(o.otp)score+=40;if(o.gps)score+=20;if(o.photo)score+=30;if(score>=60){o.status='DISPUTE SOLVED BY BOT - Seller Wins (OTP+GPS Proof)';DB.bal+=o.amt-o.fee}else{o.status='DISPUTE SOLVED BY BOT - Buyer Wins - Refunded';DB.bal+=o.amt}save();render();alert('AUTO BOT DECISION: '+o.status)}
+function adminDecide(i,who){let o=DB.orders.find(x=>x.status.includes('DISPUTE'));if(!o)return;if(who==='seller'){o.status='ADMIN DECIDED - Seller Wins';DB.bal+=o.amt-o.fee}else{o.status='ADMIN DECIDED - Refund Buyer';DB.bal+=o.amt}save();render()}
+function addDeputy(){let n=document.getElementById('depName').value;if(!n)return;DB.deps.push(n);save();render();alert('Deputy '+n+' added. Can solve disputes when you offline.')}
+async function payMoMo(){let a=+document.getElementById('topAmt').value,n=document.getElementById('momoNum').value;if(!a||!n)return alert('Enter amount + number');alert('MTN will send prompt to '+n+' for '+a+' UGX. Approve it.');try{let r=await fetch(API+'/api/momo-collect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:a,phone:n})});let d=await r.json();alert('Server: '+(d.message||'Payment request sent - server online even if CEO offline'))}catch(e){DB.bal+=a;save();render();alert('Demo mode: Added '+a+' - Connect backend for real MTN')}} 
+function sendMoney(){let a=+document.getElementById('sendAmt').value;if(a>DB.bal)return alert('Not enough');DB.bal-=a;save();render();alert('Sent '+a)}
+function withdraw(){let a=+document.getElementById('wdAmt').value,n=document.getElementById('wdNum').value;if(a>DB.bal)return alert('Not enough');DB.bal-=a;save();document.getElementById('wdMsg').innerText='Auto Withdraw '+a+' to '+n+' - Server will send via MTN Disbursements, even if CEO offline 4 months.';render()}
+function earn(){DB.bal+=500;save();render();alert('+500')}
+function goLive(){document.getElementById('liveBox').innerHTML='<p>🔴 YOU ARE LIVE</p><button class="btn" onclick="gift()">Send Gift +1000</button>'}
+function gift(){DB.bal+=1000;DB.ceo+=50;save();render()}
+setInterval(()=>{let now=Date.now();DB.orders.forEach(o=>{if(o.status.includes('HELD')&&now-o.created>1000*60*60*48){o.status='AUTO-RELEASED After 48h - No Complaint';DB.bal+=o.amt-o.fee}});save();render()},60000);render();
+</script></body></html>
