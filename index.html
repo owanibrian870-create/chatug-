@@ -1,86 +1,71 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHATUG V5 FINAL - CEO Passive</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2;padding-bottom:72px}
-.top{background:#0a7a42;color:#fff;padding:13px;text-align:center;font-weight:900;font-size:22px;position:sticky;top:0;z-index:10}
-.top small{display:block;font-size:11px;font-weight:400}
-.tab{display:none;padding:12px}.tab.active{display:block}
-.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 2px 6px #0001}
-button{border:0;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer;margin:2px}
-.green{background:#0a7a42;color:#fff}.gold{background:#ffb400}.grey{background:#eee}.red{background:#e11;color:#fff}
-input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.prod{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 6px #0001}
-.prod img{width:100%;height:125px;object-fit:cover}.prod div{padding:10px}
-.price{color:#0a7a42;font-weight:900}.old{text-decoration:line-through;color:#999;font-size:12px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:20}
-.nav button{flex:1;background:none;padding:9px 1px;font-size:11px;color:#555}.nav button.on{color:#0a7a42;border-top:3px solid #0a7a42}
-.flex{display:flex;gap:8px;align-items:center}.live{width:10px;height:10px;background:red;border-radius:50%;display:inline-block}
-table{width:100%;font-size:13px}td{padding:6px;border-bottom:1px solid #eee}
-</style></head><body>
-<div class="top">CHATUG<small>Chat • Live • Market • News • Sports • Music • Money</small></div>
+<title>CHATUG - Chat, Shop & Live</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}body{background:#efeae2}
+.top{background:#075e54;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.top b{font-size:20px}.top span{font-size:12px;background:#25d366;color:#000;padding:4px 8px;border-radius:20px}
+.tabs{display:flex;background:#075e54}.tabs button{flex:1;padding:12px;color:#c8e6c9;background:none;border:none;font-weight:700}.tabs button.on{color:#fff;border-bottom:3px solid #fff}
+.page{display:none;padding-bottom:80px}.page.on{display:block}
+.card{background:#fff;margin:8px;border-radius:12px;padding:12px;box-shadow:0 1px 3px #0002}
+.row{display:flex;gap:10px;align-items:center}.ava{width:48px;height:48px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden}.ava img{width:100%;height:100%;object-fit:cover}
+.btn{background:#25d366;border:none;padding:10px 14px;border-radius:20px;font-weight:700;width:100%;margin-top:8px}
+.btn2{background:#075e54;color:#fff}.btn3{background:#000;color:#fff}.btnG{background:#eee}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:7px}
+.chatbox{height:340px;overflow:auto;background:#ece5dd;padding:10px}.msg{max-width:80%;padding:8px 10px;border-radius:12px;margin:5px 0;font-size:14px}.me{background:#dcf8c6;margin-left:auto}.other{background:#fff}.bot{background:#fff;border-left:4px solid #25d366}
+.small{font-size:12px;color:#666}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:99}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd}.nav button{flex:1;padding:12px 2px;border:none;background:none;font-size:12px}.nav button.on{color:#075e54;font-weight:800}
+.live{height:520px;background:#000;color:#fff;position:relative;border-radius:14px;overflow:hidden;margin:8px}.live img{width:100%;height:100%;object-fit:cover}.liveInfo{position:absolute;bottom:0;padding:12px;background:linear-gradient(transparent,#000)}
+.pill{display:inline-block;background:#ff0050;color:#fff;padding:3px 8px;border-radius:10px;font-size:11px}
+.hide{display:none}
+</style></head>
+<body>
+<div class="top"><div><b>CHATUG 🇺🇬</b><div class="small" style="color:#d0f0d5">Online 24/7 • Auto-Bot Active</div></div><span>● LIVE</span></div>
+<div class="tabs"><button onclick="tab('chats',this)" class="on">Chats</button><button onclick="tab('market',this)">Market</button><button onclick="tab('live',this)">Live</button><button onclick="tab('sell',this)">Sell</button></div>
 
-<div id="t-home" class="tab active">
-<div class="card"><b>👋 Welcome to CHATUG</b><p>Sellers sell. Sellers deliver. You earn. CEO earns in every activity.</p><input id="myName" placeholder="Your name"><button class="green" onclick="saveName()">Save My Name</button></div>
-<div class="card"><b>💬 Chats</b><div id="chats"><div>Smart Ryan: Hello Kisubi, phones available! 📱</div></div><input id="chatMsg" placeholder="Type message..."><button class="green" onclick="sendChat()">Send</button></div>
-<div class="card"><b>📺 Go Live</b><p>Go live like TikTok. People watch, gift. CEO earns 10% on every gift.</p><button class="red" onclick="goLive()">🔴 GO LIVE NOW</button><div id="liveBox"></div></div>
-<div class="card"><b>👑 How CEO Earns</b><table><tr><td>Market Sale</td><td><b>5%</b></td></tr><tr><td>Live / Music Gift</td><td><b>10%</b></td></tr><tr><td>Money Transfer</td><td><b>2%</b></td></tr><tr><td>New Product Post</td><td><b>1,000 UGX</b></td></tr></table></div>
+<!-- CHATS = WHATSAPP STYLE -->
+<div id="chats" class="page on">
+ <div class="card"><input id="search" placeholder="Search chats / products..." oninput="filterChats()"></div>
+ <div id="chatList"></div>
+ <div class="card"><b>🤖 CHATUG Auto-Bot (Always Online)</b><p class="small">Bot replies instantly when seller is offline. No waiting.</p><button class="btn" onclick="openChat('CHATUG Bot')">Chat with Bot</button></div>
+ <div id="chatView" class="card hide"><b id="chatName"></b><div id="chatBox" class="chatbox"></div><div class="row"><input id="chatInput" placeholder="Type message..."><button onclick="sendMsg()" style="width:60px;background:#25d366;border:none;border-radius:50%;font-size:20px">➤</button></div><button class="btn btnG" onclick="closeChat()">← Back to chats</button></div>
 </div>
 
-<div id="t-live" class="tab">
-<div class="card"><span class="live"></span> <b>LIVE NOW</b><p>🔴 Smart Ryan - Selling phones - 1,240 watching</p><p>🎵 Eddy Kenzo Live Music - 3,400 watching</p><p>📺 NTV Live News - 5,200 watching</p><button class="red" onclick="goLive()">Start My Live</button><div id="liveBox2"></div></div>
-<div class="card"><b>🎁 Send Gift</b><p>Creator gets 90%, CEO gets 10%.</p><button onclick="gift('Rose 1,000',1000)">🌹 Rose 1,000</button><button onclick="gift('Lion 50,000',50000)">🦁 Lion 50,000</button><div id="giftOut"></div></div>
-<div class="card"><b>🎵 Live Music</b><p>Watch real live music. Support artists.</p><button onclick="window.open('https://www.youtube.com/results?search_query=uganda+live+music','_blank')">▶ Watch Live Music on YouTube</button><br><br><button onclick="window.open('https://www.youtube.com/results?search_query=eddy+kenzo+live','_blank')">🎵 Eddy Kenzo Live</button></div>
+<!-- MARKET = SELLER SELLS OWN -->
+<div id="market" class="page">
+ <div class="card"><b>🛍️ Uganda Market - Sellers Sell Direct</b><p class="small">Money goes to seller. CHATUG only connects you.</p></div>
+ <div id="products"></div>
 </div>
 
-<div id="t-market" class="tab">
-<div class="card"><input id="searchP" placeholder="🔍 Search Market..." oninput="renderMarket()"><select id="catP" onchange="renderMarket()"><option value="">All</option><option>Phones</option><option>Fashion</option><option>Food</option><option>Home</option></select></div>
-<div class="grid" id="market"></div>
-<div class="card"><b>🛒 My Cart</b><div id="cart">Cart empty</div>
-<b>🚚 Delivery - ONLY 2 Options</b><select id="delivery"><option value="0">1. Pickup - FREE - I go to seller</option><option value="3000">2. Seller Delivers Himself - 3,000 UGX (Seller brings it)</option></select>
-<input id="delAddress" placeholder="Your address / Town e.g Kisubi"><input id="delPhone" placeholder="Your phone for seller to call"><button class="green" onclick="checkout()">Place Order - Pay Seller with MoMo</button><div id="orderOut"></div></div>
-<div class="card"><b>📦 Sell Your Product - Seller Sells, Seller Delivers</b><input id="sName" placeholder="Product name"><input id="sPrice" placeholder="Price UGX" type="number"><select id="sCat"><option>Phones</option><option>Fashion</option><option>Food</option><option>Home</option></select><button class="green" onclick="addProduct()">Post Product (CEO fee 1,000)</button><small>Seller: You post, you pack, you deliver. You keep 95% + delivery fee.</small></div>
+<!-- LIVE = TIKTOK STYLE -->
+<div id="live" class="page">
+ <div class="live"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600"><div class="liveInfo"><span class="pill">● LIVE • 1.2k watching</span><h3>@nakato_live • Kampala</h3><p>Fresh clothes, cheap prices! ❤️ Tap to buy</p><button class="btn" onclick="toast('❤️ You liked this Live!')">❤️ Like & Follow</button></div></div>
+ <div class="live"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600"><div class="liveInfo"><span class="pill">● LIVE • 850 watching</span><h3>@kampala_fashion</h3><p>New shoes just arrived 👟</p><button class="btn" onclick="toast('❤️ You liked this Live!')">❤️ Like & Follow</button></div></div>
+ <div class="card"><b>Want to Go Live?</b><button class="btn btn3" onclick="toast('Live request sent! You will go live after quick check.')">🎥 Go Live Now</button></div>
 </div>
 
-<div id="t-news" class="tab">
-<div class="card"><b>📰 Live News - Real</b><button onclick="window.open('https://www.bbc.com/news','_blank')">BBC News</button><br><br><button onclick="window.open('https://www.monitor.co.ug','_blank')">Daily Monitor Uganda</button><br><br><button onclick="window.open('https://www.ntv.co.ug','_blank')">NTV Uganda Live</button></div>
-<div class="card"><b>⚽ Live Sports - Real</b><button onclick="window.open('https://www.livescore.com','_blank')">LiveScore</button><br><br><button onclick="window.open('https://www.flashscore.com','_blank')">FlashScore - Premier League + UPL</button><br><br><button onclick="window.open('https://www.bbc.com/sport/football','_blank')">BBC Sport</button></div>
+<!-- SELL -->
+<div id="sell" class="page">
+ <div class="card"><h3>Become a Seller - Your Own Shop</h3><p class="small">You keep your money. You do delivery. No CEO needed.</p>
+ <input id="sName" placeholder="Your Shop Name"><input id="sPhone" placeholder="Your MoMo Number e.g 077xxxxxxx"><input id="pName" placeholder="Product Name"><input id="pPrice" placeholder="Price UGX e.g 25000"><input id="pImg" placeholder="Photo Link (or leave empty)"><button class="btn" onclick="addProduct()">Publish My Product →</button><p class="small">After publish, buyers will chat you on WhatsApp style and pay YOU direct.</p></div>
+ <div class="card"><b>Payment (For Now)</b><p class="small">Buyer pays seller via MoMo to seller number shown. After MTN/Airtel API is approved, payment will be automatic inside app. See Part 2 below.</p></div>
 </div>
 
-<div id="t-wallet" class="tab">
-<div class="card" style="background:#0a7a42;color:#fff"><b>💰 My Wallet - For EVERYONE who earns</b><h2 id="myBal">UGX 0</h2><p>Seller / Creator / Musician / CEO - all earn, all can withdraw</p></div>
-<div class="card"><b>💸 Send Money</b><input id="toPhone" placeholder="Friend phone"><input id="sendAmt" placeholder="Amount UGX" type="number"><button class="green" onclick="sendMoney()">Send via MoMo / Airtel</button><div id="sendOut"></div></div>
-<div class="card"><b>🏦 Withdraw - For Everyone</b><input id="wdPhone" placeholder="Your MTN / Airtel number"><input id="wdAmt" placeholder="Amount" type="number"><button class="gold" onclick="withdraw()">Request Withdrawal - Real Money</button><div id="wdOut"></div><small>Withdraw request goes to CEO. CEO sends via MoMo within 24hrs.</small></div>
-<div class="card"><b>👑 CEO DASHBOARD</b><p>PIN 1234</p><input id="ceoPin" placeholder="CEO PIN" type="password"><button onclick="showCEO()">Open CEO Profits</button><div id="ceoOut"></div></div>
-</div>
-
-<div class="nav">
-<button class="on" onclick="showTab('home',this)">🏠<br>Home</button>
-<button onclick="showTab('live',this)">📺<br>Live</button>
-<button onclick="showTab('market',this)">🛍️<br>Market</button>
-<button onclick="showTab('news',this)">📰<br>News/Sport</button>
-<button onclick="showTab('wallet',this)">💰<br>Wallet</button>
-</div>
+<div class="nav"><button onclick="tab('chats',this)" class="on">💬<br>Chats</button><button onclick="tab('market',this)">🛍️<br>Market</button><button onclick="tab('live',this)">🎥<br>Live</button><button onclick="tab('sell',this)">➕<br>Sell</button></div>
+<div id="toast" class="toast"></div>
 <script>
 let products=[
-{name:"iPhone 13 Pro - UK Used",price:1450000,old:1700000,cat:"Phones",img:"https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400",seller:"Smart Ryan - Kisubi",loc:"Kisubi"},
-{name:"Nike Air Shoes",price:180000,old:250000,cat:"Fashion",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400",seller:"Grace - Kampala",loc:"Kampala"},
-{name:"Fresh Matooke + Meat",price:35000,old:45000,cat:"Food",img:"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400",seller:"Mama Naka - Entebbe",loc:"Entebbe"},
-{name:"Smart TV 43 inch",price:950000,old:1200000,cat:"Home",img:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400",seller:"Tech World - Kampala",loc:"Kampala"}];
-let cart=[],ceoBal=0,ceoSales=0,myBal=0;
-function showTab(id,btn){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('t-'+id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
-function renderMarket(){let s=(document.getElementById('searchP').value||'').toLowerCase();let c=document.getElementById('catP').value;let h='';products.forEach((p,i)=>{if((!c||p.cat==c)&&p.name.toLowerCase().includes(s)){h+=`<div class="prod"><img src="${p.img}"><div><b>${p.name}</b><br><span class="price">UGX ${p.price.toLocaleString()}</span> <span class="old">${p.old.toLocaleString()}</span><br><small>${p.seller} • ${p.loc} • Seller Delivers</small><br><button class="green" onclick="addCart(${i})">Add to Cart</button> <button class="gold" onclick="buyNow(${i})">Buy Now</button></div></div>`}});document.getElementById('market').innerHTML=h||'No product';}
-function addCart(i){cart.push(products[i]);updateCart();alert('Added: '+products[i].name)}
-function buyNow(i){cart=[products[i]];updateCart();showTab('market',document.querySelectorAll('.nav button')[2]);}
-function updateCart(){let tot=0,h='';cart.forEach(p=>{tot+=p.price;h+=p.name+' - '+p.price.toLocaleString()+'<br>'});document.getElementById('cart').innerHTML=h+'<b>Total: '+tot.toLocaleString()+'</b>';}
-function checkout(){let d=+document.getElementById('delivery').value;let addr=document.getElementById('delAddress').value;let ph=document.getElementById('delPhone').value;if(!cart.length)return alert('Cart empty');if(!addr||!ph)return alert('Enter address + phone for seller');let tot=cart.reduce((a,p)=>a+p.price,0);let ceo=Math.round(tot*0.05);ceoBal+=ceo;ceoSales++;document.getElementById('orderOut').innerHTML=`<br><b>✅ Order Placed!</b><br>Total: ${tot.toLocaleString()} + Delivery: ${d.toLocaleString()} = ${(tot+d).toLocaleString()} UGX<br>Delivery: ${document.getElementById('delivery').selectedOptions[0].text}<br>To: ${addr} • Seller will call ${ph}<br>Status: Ordered > Packed > Seller Delivering > Delivered<br>Pay seller with MoMo: *165# MTN / *185# Airtel<br>CEO earned: ${ceo.toLocaleString()} UGX. Seller keeps rest + delivery fee.`;cart=[];updateCart();}
-function addProduct(){let n=document.getElementById('sName').value,p=+document.getElementById('sPrice').value,c=document.getElementById('sCat').value;if(!n||!p)return alert('Enter name + price');ceoBal+=1000;products.unshift({name:n,price:p,old:p+20000,cat:c,img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400",seller:"You - Seller",loc:"Uganda"});renderMarket();alert('Posted! CEO fee 1,000 UGX. You sell, you deliver, you keep 95%.');}
-function saveName(){alert('Saved: '+document.getElementById('myName').value)}
-function sendChat(){let m=document.getElementById('chatMsg').value;if(!m)return;document.getElementById('chats').innerHTML+=`<div><b>You:</b> ${m}</div>`;document.getElementById('chatMsg').value='';}
-function goLive(){let h='<br><b>🔴 YOU ARE LIVE!</b><br>People watching, gifting. CEO earns 10% on gifts.';document.getElementById('liveBox').innerHTML=h;document.getElementById('liveBox2').innerHTML=h;}
-function gift(g,amt){let ceo=Math.round(amt*0.10);ceoBal+=ceo;myBal+=amt-ceo;document.getElementById('giftOut').innerHTML=`Sent ${g}. Creator gets ${(amt-ceo).toLocaleString()}, CEO gets ${ceo.toLocaleString()}`;document.getElementById('myBal').innerText='UGX '+myBal.toLocaleString();}
-function sendMoney(){let to=document.getElementById('toPhone').value,a=+document.getElementById('sendAmt').value;if(!to||!a)return alert('Enter phone + amount');let ceo=Math.round(a*0.02);ceoBal+=ceo;document.getElementById('sendOut').innerHTML=`Sending ${a.toLocaleString()} to ${to}. Dial *165# / *185# to confirm. CEO fee ${ceo.toLocaleString()}`;}
-function withdraw(){let ph=document.getElementById('wdPhone').value,a=+document.getElementById('wdAmt').value;if(!ph||!a)return alert('Enter phone + amount');document.getElementById('wdOut').innerHTML=`✅ Withdrawal request ${a.toLocaleString()} to ${ph}. For seller / creator / musician / CEO - all can withdraw. CEO will send via MoMo within 24hrs. Real money.`;}
-function showCEO(){if(document.getElementById('ceoPin').value!=='1234')return alert('Wrong PIN');document.getElementById('ceoOut').innerHTML=`<br><h3>CEO Total Profits: UGX ${ceoBal.toLocaleString()}</h3><p>Orders: ${ceoSales} • Market 5% + Live 10% + Transfer 2% + Listing 1,000</p><p>You sit, sellers work, you earn.</p>`;}
-renderMarket();
-</script></body></html>
+ {shop:"Nakato Fashion",name:"Ladies Dress",price:35000,phone:"0771234567",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400"},
+ {shop:"Kampala Shoes",name:"Sneakers",price:65000,phone:"0709876543",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"},
+ {shop:"Fresh Foods UG",name:"Rolex + Soda Combo",price:8000,phone:"0785551122",img:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400"}
+];
+let chats=[
+ {name:"Nakato Fashion",last:"Yes, dress is available",time:"5:10 PM",img:"👗"},
+ {name:"Kampala Shoes",last:"Size 42 is there",time:"4:45 PM",img:"👟"},
+ {name:"CHATUG Bot",last:"Hello! How can I help you 24/7?",time:"Now",img:"🤖"}
+];
+let current=null;
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2500)}
+function tab(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.tabs button,.nav button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on')}
+function renderChats(){document.getElementById('chatList').innerHTML=chats.map((c,i)=>`<div class="card row" onclick="openChat('${c.name}')"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">${c.last}</div></div><span class="small">${c.time}</span></div>`).join('')}
+function renderProducts(){document.getElementById('products').innerHTML=products.map(p=>`<div class="card"><img
