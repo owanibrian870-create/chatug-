@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHATUG V19 FINAL - Atim Sabina Escrow</title>
+<style>
+body{margin:0;background:#F2F2F2;color:#111;font-family:Arial,sans-serif}
+.top{background:#000;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:24px}.top b span{color:#00E676}
+.top a{background:#00E676;color:#000;text-decoration:none;padding:8px 13px;border-radius:20px;font-weight:900}
+.menu{display:flex;gap:8px;padding:10px;overflow:auto;background:#fff;position:sticky;top:0;z-index:20;border-bottom:2px solid #000}
+.menu button{white-space:nowrap;padding:12px 16px;border:0;border-radius:20px;font-weight:900;background:#EFEFEF;color:#111;font-size:14px}
+.menu button.on{background:#000;color:#00E676}
+.page{display:none}.page.active{display:block}
+.box{background:#fff;margin:12px;padding:15px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.hero{background:#000;color:#fff;padding:18px;border-radius:18px}.hero h1{margin:0}.hero h1 span{color:#00E676}.hero p{color:#ccc}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #ddd;margin-top:8px;background:#fff;color:#000}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;font-weight:900;margin-top:8px;text-align:center;text-decoration:none;font-size:15px;cursor:pointer}
+.g{background:#00E676;color:#000}.bl{background:#000;color:#fff}.y{background:#FFD700}.r{background:#FF2D55;color:#fff}.gr{background:#eee}.b{background:#007BFF;color:#fff}.o{background:#FF6B00;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.grid button{padding:13px;border:0;border-radius:10px;font-weight:900}
+.list{line-height:1.8;font-size:14px;color:#444}
+.product{background:#fff;border-radius:16px;margin-top:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.product img{width:100%;height:210px;object-fit:cover}.pbody{padding:13px}
+.map{width:100%;height:150px;border:0;border-radius:12px;margin-top:8px}
+.walletBox{background:#000;color:#fff;padding:18px;border-radius:18px;text-align:center}.walletBox h1{font-size:34px;margin:5px;color:#00E676}
+.escrowBox{background:linear-gradient(135deg,#FF6B00,#FFA500);padding:18px;border-radius:18px;text-align:center;color:#fff}.escrowBox h1{font-size:32px;margin:5px}
+.ceoBox{background:linear-gradient(135deg,#FFD700,#FFA500);padding:18px;border-radius:18px;text-align:center}.ceoBox h1{font-size:32px;margin:5px}
+.offlineBox{background:linear-gradient(135deg,#00C853,#00E676);padding:14px;border-radius:14px;text-align:center;color:#000}
+.chatHead{background:#000;color:#fff;padding:10px;border-radius:14px 14px 0 0;display:flex;align-items:center;gap:10px}
+.avatar{width:42px;height:42px;background:#00E676;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900}
+.callBtn{background:#fff;color:#000;border:0;width:38px;height:38px;border-radius:50%}
+.chatBody{background:#E5DDD5;height:360px;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:80%;padding:9px 11px;border-radius:12px;font-size:14px}.me{background:#D9FDD3;align-self:flex-end}.them{background:#fff;align-self:flex-start}
+.chatInput{display:flex;gap:6px;background:#fff;padding:8px;border-radius:0 0 14px 14px}.chatInput input{flex:1;margin:0}.chatInput button{width:48px;height:48px;border-radius:50%;border:0;font-size:18px}
+.contact{background:#F5F5F5;padding:11px;border-radius:12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+.escrowCard{background:#FFF8E1;border:2px solid #FF6B00;padding:12px;border-radius:14px;margin-top:10px}
+.statusRow{display:flex;gap:12px;overflow:auto}.statusCircle{width:62px;height:62px;border-radius:50%;border:3px solid #00E676;padding:2px;flex-shrink:0}.statusCircle img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.viewer{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}.viewer img{max-width:100%;max-height:70vh}.viewer p{color:#fff}
+.liveBox{background:#FF2D55;color:#fff;padding:12px;border-radius:12px;text-align:center;font-weight:900}
+video{width:100%;border-radius:12px;background:#000;margin-top:8px}
+.boost{border:3px solid #FFD700!important}
+.warn{background:#FFF3CD;padding:12px;border-radius:12px;font-size:13px;margin-top:8px}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:900}.hold{background:#FF6B00;color:#fff}.released{background:#00E676}.dispute{background:#FF2D55;color:#fff}.delivered{background:#007BFF;color:#fff}
+.copyBox{background:#000;color:#00E676;padding:14px;border-radius:12px;text-align:center;font-size:18px;font-weight:900;letter-spacing:1px}
+</style></head>
+<body>
+<div class="top"><b>CHAT<span>UG</span></b><a href="#" onclick="shareApp();return false">📤 SHARE</a></div>
+<div class="menu" id="mainMenu">
+<button onclick="go('home')" data-page="home" class="on">🏠 Home</button>
+<button onclick="go('market')" data-page="market">🛒 Market</button>
+<button onclick="go('sell')" data-page="sell">🏪 Sell</button>
+<button onclick="go('chat')" data-page="chat">💬 Chat</button>
+<button onclick="go('status')" data-page="status">🟢 Status</button>
+<button onclick="go('live')" data-page="live">🔴 Live</button>
+<button onclick="go('wallet')" data-page="wallet">💰 Wallet</button>
+<button onclick="go('escrow')" data-page="escrow">🔒 Escrow</button>
+<button onclick="go('ceo')" data-page="ceo">👑 CEO</button>
+<button onclick="go('news')" data-page="news">📰 News</button>
+</div>
+
+<div id="page-home" class="page active"><div class="box" style="margin:12px;padding:0;background:transparent;box-shadow:none"><div class="hero"><h1>Buy. Sell. Chat. <span>Live. Earn.</span></h1><p id="welcomeText">Welcome!</p><p id="syncStatus" style="color:#00E676;font-size:12px">● Loading...</p><p style="color:#FFA500;font-size:13px">🔒 Escrow Protected • 👑 CEO Earns Even Offline • 💰 Real MTN Money - Atim Sabina Escrow</p><button class="btn g" onclick="go('market')">🛒 SHOP NOW - ESCROW PROTECTED</button><button class="btn y" onclick="shareApp()">📤 SHARE APP</button></div>
+<div class="offlineBox"><b>👑 CEO IS OFFLINE? APP STILL WORKS!</b><br><small>Escrow auto-releases on any buyer's phone • CEO profit saved in Cloud • Withdraw anytime</small><br><b>● Cloud System: ONLINE - Auto-release active</b></div>
+<div class="box"><h2>🔒 My Escrow</h2><div id="homeEscrow" class="list">No orders yet</div><button class="btn o" onclick="go('escrow')">VIEW ESCROW →</button></div>
+<div class="box"><h2>🟢 Status</h2><div class="statusRow" id="homeStatus"></div><button class="btn bl" onclick="go('status')">VIEW STATUS →</button></div>
+<div class="box"><h2>🔴 Live Scores</h2><div class="list" id="realScores">Loading...</div><button class="btn r" onclick="go('live')">▶ WATCH LIVE</button></div>
+<div class="box"><h2>🔥 Market</h2><div class="list" id="homeMarket"></div><button class="btn bl" onclick="go('market')">SEE ALL →</button></div></div></div>
+
+<div id="page-market" class="page"><div class="box"><h2>🛒 Market - 🔒 Escrow + CEO 5% (Even Offline)</h2><input placeholder="🔍 Search..." oninput="filterM(this.value)"><div style="display:flex;gap:6px;margin-top:8px"><button class="y" style="flex:1;padding:10px;border:0;border-radius:20px;font-weight:800" onclick="filterLoc('ALL')">ALL</button><button class="gr" style="flex:1;padding:10px;border:0;border-radius:20px;font-weight:800" onclick="filterLoc('Kampala')">KAMPALA</button><button class="gr" style="flex:1;padding:10px;border:0;border-radius:20px;font-weight:800" onclick="filterLoc('Wakiso')">WAKISO</button><button class="gr" style="flex:1;padding:10px;border:0;border-radius:20px;font-weight:800" onclick="filterLoc('Mukono')">MUKONO</button></div><div id="marketList"></div><p id="buyMsg"></p></div></div>
+
+<div id="page-sell" class="page"><div class="box"><h2>🏪 Sell - Get Paid to Your MTN</h2>
+<input id="pName" placeholder="Product name"><label style="display:block;background:#FFD700;padding:14px;border-radius:12px;text-align:center;font-weight:900;margin-top:8px;cursor:pointer">📸 ADD PHOTO<input type="file" id="pPhoto" accept="image/*" style="display:none" onchange="previewPhoto(this)"></label><img id="photoPreview" style="width:100%;border-radius:12px;margin-top:8px;display:none"><input id="pPrice" type="number" placeholder="Price UGX"><input id="pLoc" placeholder="📍 Location"><input id="pArea" placeholder="Exact Place"><input id="pPhone" placeholder="Your MTN for payout"><button class="btn g" onclick="addProduct()">📤 POST TO EVERYONE</button><button class="btn y" onclick="boostLast()">⭐ BOOST - 5,000</button><p id="sellMsg"></p></div></div>
+
+<div id="page-chat" class="page"><div class="box"><div style="background:#F5F5F5;padding:10px;border-radius:12px"><b>➕ Add Contact</b><input id="newContactName" placeholder="Name"><input id="newContactPhone" placeholder="Phone"><button class="btn g" onclick="addContact()">➕ ADD CONTACT</button></div><div id="contactList"></div><div class="chatHead" style="margin-top:10px"><div class="avatar" id="chatAvatar">K</div><div style="flex:1"><b id="chatName">Kizito - Seller</b><br><small>online</small></div><button class="callBtn" onclick="voiceCall()">📞</button><button class="callBtn" onclick="videoCall()">📹</button></div><div id="callBox" style="display:none;background:#000;padding:10px;text-align:center"><b id="callText" style="color:#fff">📞 Calling...</b><video id="myVideo" autoplay muted playsinline style="display:none"></video><button class="btn r" onclick="endCall()">🔴 END CALL</button></div><div class="chatBody" id="chatBody"></div><div class="chatInput"><input id="chatIn" placeholder="Type..."><button class="y" onclick="recordVoice()" id="micBtn">🎤</button><button class="g" onclick="sendChat()">➤</button></div></div></div>
+
+<div id="page-status" class="page"><div class="box"><h2>🟢 Status</h2><div style="background:#F5F5F5;padding:10px;border-radius:12px"><input id="statusText" placeholder="What is happening?"><label style="display:block;background:#00E676;padding:12px;border-radius:10px;text-align:center;font-weight:900;margin-top:8px;cursor:pointer">📸 ADD PHOTO<input type="file" id="statusPhoto" accept="image/*" style="display:none" onchange="previewStatus(this)"></label><img id="statusPreview" style="width:100%;border-radius:10px;margin-top:8px;display:none"><button class="btn g" onclick="addStatus()">🟢 POST STATUS</button></div><h3>Recent</h3><div id="statusList"></div></div></div>
+
+<div id="page-live" class="page"><div class="box"><h2>🔴 Live</h2><div class="liveBox">🔴 REAL LIVE</div><div class="list" id="liveScores">Loading...</div><button class="btn r" onclick="goLive()">📹 GO LIVE</button><video id="liveVideo" autoplay playsinline muted style="display:none"></video><div id="liveControls" style="display:none"><button class="btn r" onclick="stopLive()">🔴 STOP</button><button class="btn y" onclick="switchCamera()">🔄 SWITCH</button></div><label style="display:block;background:#FFD700;padding:14px;border-radius:12px;text-align:center;font-weight:900;cursor:pointer;margin-top:10px">🎥 RECORD VIDEO<input type="file" id="liveFile" accept="video/*" capture="user" style="display:none" onchange="previewLiveFile(this)"></label><video id="liveFileVideo" controls style="display:none"></video><p id="liveMsg"></p><button class="btn b" onclick="openSafe('https://www.tiktok.com/explore')">🎵 TIKTOK</button><button class="btn b" onclick="openSafe('https://www.youtube.com/results?search_query=live+football+today')">▶ LIVE FOOTBALL</button></div></div>
+
+<div id="page-wallet" class="page"><div class="box"><h2>💰 My Wallet - Real MTN Money</h2>
+<div class="walletBox"><small>Available Balance</small><h1>UGX <span id="bal">50,000</span></h1><small>Withdraw Fee 500 to CEO</small></div>
+<div class="escrowBox" style="margin-top:10px"><small>🔒 Held in Escrow</small><h1>UGX <span id="escrowBal">0</span></h1></div>
+<div class="grid"><button class="g" onclick="showTopUp()">➕ ADD MONEY - REAL MTN</button><button class="y" onclick="document.getElementById('wBox').style.display='block'">💸 WITHDRAW REAL</button></div>
+
+<div id="topUpBox" style="display:none;background:#FFF8E1;padding:14px;border-radius:12px;margin-top:10px;border:2px solid #FF6B00"><b>➕ ADD MONEY - REAL MTN</b><p style="font-size:13px">1. Open MTN MoMo → Send Money<br>2. Send to CHATUG Escrow Number:</p><div class="copyBox" id="ceoMomoDisplay">0777461051 - Atim Sabina</div><button class="btn bl" onclick="copyCeoNumber()">📋 COPY ESCROW NUMBER</button><input id="topUpAmount" type="number" placeholder="Amount you sent e.g. 20000"><input id="topUpTx" placeholder="MTN Transaction ID e.g. 1234567890 (from SMS)"><button class="btn g" onclick="confirmTopUp()">✅ I SENT - CONFIRM TOP UP</button><p id="topUpMsg"></p><p style="font-size:12px;color:#666">⚠️ CEO will check MTN SMS for TxID. If CEO offline, auto-approves in 60s.</p></div>
+
+<div id="wBox" style="display:none;background:#F5F5F5;padding:14px;border-radius:12px;margin-top:10px"><b>💸 WITHDRAW REAL MONEY</b><select id="wMethod"><option>MTN Mobile Money</option><option>Airtel Money</option><option>Bank</option></select><input id="wPhone" placeholder="Your MTN / Airtel Number"><input id="wAmount" type="number" placeholder="Amount (Min 1,000)"><select id="wSpeed"><option value="instant">⚡ Instant (Fee 500)</option><option value="standard">🕐 Standard (Fee 300)</option></select><button class="btn r" onclick="doWithdraw()">✅ CONFIRM WITHDRAW</button><p id="wMsg"></p><div class="warn">💡 CEO (Atim Sabina - 0777461051) will send from her MTN to your MTN. You get MTN SMS.</div></div>
+<div class="list" id="history" style="margin-top:10px"><b>History:</b><br>✅ +50,000 Top Up</div>
+<button class="btn o" onclick="go('escrow')">🔒 VIEW ESCROW →</button></div></div>
+
+<div id="page-escrow" class="page"><div class="box"><h2>🔒 Auto Escrow - Works Even If CEO Offline</h2>
+<div class="warn">🔒 <b>REAL MONEY FLOW:</b><br>1. Buyer sends to <b>0777461051 - Atim Sabina</b> → Pastes TxID<br>2. Money LOCKED in Escrow<br>3. Seller delivers<br>4. Buyer confirms OR 48h auto-release<br>5. Seller + CEO get paid - Even if CEO offline!</div>
+<div style="background:#000;color:#fff;padding:14px;border-radius:14px;margin-top:10px;text-align:center"><small>Total Locked</small><h1 style="color:#FFA500;margin:5px">UGX <span id="escrowBal2">0</span></h1><small id="escrowCount">0 active</small></div>
+<div id="escrowList"></div>
+<button class="btn y" onclick="checkAutoRelease()">🔄 CHECK AUTO-RELEASE (48h)</button><p id="escrowMsg"></p></div></div>
+
+<div id="page-ceo" class="page"><div class="box"><h2>👑 CEO Dashboard - Atim Sabina</h2>
+<div class="offlineBox"><b>● CEO OFFLINE MODE: ACTIVE</b><br><small>App runs on Firebase Cloud. You earn even when phone is off. Profit saved in Cloud.</small></div>
+<div class="ceoBox" style="margin-top:10px"><small>YOUR TOTAL EARNINGS - IN CLOUD</small><h1>UGX <span id="ceoBal">0</span></h1><small>From 5% + Boost + Withdraw Fees</small></div>
+<div class="escrowBox" style="margin-top:10px"><small>🔒 CEO Pending (Locked in Escrow)</small><h1>UGX <span id="ceoPending">0</span></h1></div>
+<div style="background:#E8F5E9;padding:12px;border-radius:12px;margin-top:10px"><b>✅ YOUR ESCROW BANK - LOCKED IN CODE</b><br><b>MTN:</b> 0777461051<br><b>Name:</b> Atim Sabina<br><small>All buyers send to this number. To change, tell me new number.</small></div>
+<div class="list" id="ceoHistory" style="margin-top:10px"><b>CEO History:</b><br>None</div>
+<div class="list" id="pendingTopUps" style="margin-top:10px"><b>⏳ Pending Top-Ups:</b><br>None</div>
+<div class="list" id="pendingWithdraws" style="margin-top:10px"><b>💸 Pending Withdraws:</b><br>None</div>
+<div class="list" id="ceoEscrowList" style="margin-top:10px"><b>All Escrow:</b><br>None</div>
+<div class="grid"><button class="g" onclick="shareApp()">📤 SHARE APP</button><button class="y" onclick="withdrawCEO()">💸 WITHDRAW MY PROFIT</button></div>
+</div></div>
+
+<div id="page-news" class="page"><div class="box"><h2>📰 News</h2><button class="btn r" onclick="openSafe('https://www.youtube.com/results?search_query=ntv+uganda+live+news')">▶ NTV LIVE</button><button class="btn r" onclick="openSafe('https://www.youtube.com/results?search_query=al+jazeera+live')">▶ AL JAZEERA LIVE</button><div id="realNews" class="list" style="margin-top:10px">Loading...</div></div></div>
+
+<div class="viewer" id="statusViewer"><p id="statusViewerName"></p><img id="statusViewerImg"><p id="statusViewerText"></p><button class="btn r" style="max-width:300px" onclick="closeStatus()">✕ CLOSE</button></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script>
+function go(id){ try{ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); var el=document.getElementById('page-'+id); if(el) el.classList.add('active'); document.querySelectorAll('#mainMenu button').forEach(b=>b.classList.toggle('on', b.getAttribute('data-page')===id)); try{ history.replaceState(null,'','#'+id); }catch(e){} window.scrollTo(0,0); if(id==='market') renderMarket(); if(id==='chat'){renderChat();renderContacts();} if(id==='status') renderStatus(); if(id==='home') renderHome(); if(id==='ceo') renderCEO(); if(id==='escrow') renderEscrow(); if(id==='wallet') renderWallet(); }catch(e){} }
+function openSafe(url){ try{ var w=window.open(url,'_blank','noopener'); if(!w) prompt('Copy:',url); }catch(e){ prompt('Copy:',url); } }
+function shareApp(){ var link='https://owanibrian870-create.github.io/chatug/?join='+encodeURIComponent(myName||'Friend'); if(navigator.share){ navigator.share({title:'CHATUG',text:'Join CHATUG - Escrow Protected Real Money!',url:link}); } else prompt('Copy:',link); }
+function copyCeoNumber(){ var n=CEO_MOMO; try{ navigator.clipboard.writeText(n); alert('✅ Copied: '+n+' - Atim Sabina\nNow open MTN MoMo and Send Money to this number.'); }catch(e){ prompt('Copy Escrow Number:',n); } }
+
+// --- CEO ESCROW BANK - HARD-CODED BY OWNER ---
+// Owner: Atim Sabina - 0777461051 - DO NOT CHANGE UNLESS OWNER SAYS SO
+var CEO_MOMO = "0777461051";
+var CEO_NAME = "Atim Sabina - CHATUG Escrow";
+
+function load(k,fb){try{var v=localStorage.getItem(k);return v?JSON.parse(v):fb;}catch(e){return fb;}}
+var myName = localStorage.getItem('chatug_myname') || '';
+if(!myName){ myName = prompt('Welcome to CHATUG! What is your name?') || 'Guest'; localStorage.setItem('chatug_myname', myName); }
+var params = new URLSearchParams(location.search);
+if(params.get('join')){ document.getElementById('welcomeText').innerText='Welcome! '+params.get('join')+' invited you!'; } else { document.getElementById('welcomeText').innerText='Welcome '+myName+'!'; }
+var balance=Number(localStorage.getItem('chatug_bal')||50000);
+var ceoBal=Number(localStorage.getItem('chatug_ceo_bal')||0);
+var ceoPending=Number(localStorage.getItem('chatug_ceo_pending')||0);
+var ceoHistory=load('chatug_ceo_history',[]);
+var products=load('chatug_products_v15',[{"name":"Rolex - Masajja","price":5000,"seller":"Smart Ryan","photo":"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600","loc":"Masajja, Wakiso","area":"Near Masajja Market","km":"2km","phone":"0700123456","boosted":false},{"name":"Nike Shoes","price":85000,"seller":"Kizito","photo":"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600","loc":"Kampala","area":"Kampala Road","km":"5km","phone":"0700111222","boosted":false}]);
+var contacts=load('chatug_contacts',[{"name":"Kizito - Seller","phone":"0700111222"}]);
+var chats=load('chatug_chats',[{"from":"them","text":"Welcome to CHATUG V19 Final!","time":"10:00"}]);
+var statuses=load('chatug_status',[{"name":"Kizito","text":"Shoes 50% off!","photo":"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600","time":"2 min ago"}]);
+var escrows=load('chatug_escrows_v18',[]);
+var walletHistory=load('chatug_wallet_history',["✅ +50,000 Top Up"]);
+var pendingTopUps=load('chatug_pending_topups',[]);
+var pendingWithdraws=load('chatug_pending_withdraws',[]);
+var tempPhoto='',tempStatusPhoto='';
+function save(){try{ localStorage.setItem('chatug_bal',balance); localStorage.setItem('chatug_ceo_bal',ceoBal); localStorage.setItem('chatug_ceo_pending',ceoPending); localStorage.setItem('chatug_ceo_history',JSON.stringify(ceoHistory)); localStorage.setItem('chatug_products_v15',JSON.stringify(products)); localStorage.setItem('chatug_contacts',JSON.stringify(contacts)); localStorage.setItem('chatug_chats',JSON.stringify(chats)); localStorage.setItem('chatug_status',JSON.stringify(statuses)); localStorage.setItem('chatug_escrows_v18',JSON.stringify(escrows)); localStorage.setItem('chatug_wallet_history',JSON.stringify(walletHistory)); localStorage.setItem('chatug_pending_topups',JSON.stringify(pendingTop
