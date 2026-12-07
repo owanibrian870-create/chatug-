@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CHATUG - Buy Sell Chat Live</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F2F2F2;color:#111;font-family:Arial,sans-serif}
+/* === YOUR ORIGINAL COLOURS - BLACK + BRIGHT GREEN + GOLD === */
+.top{background:#000;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:30}
+.top b{font-size:24px;cursor:pointer}.top b span{color:#00E676}.top button{background:none;border:0;color:#fff;font-size:20px}
+.menu{display:flex;gap:8px;padding:10px;overflow:auto;background:#fff;position:sticky;top:52px;z-index:30;border-bottom:2px solid #000}
+.menu button{white-space:nowrap;padding:12px 16px;border:0;border-radius:20px;font-weight:900;background:#EFEFEF;color:#111;font-size:14px}
+.menu button.on{background:#000;color:#00E676}
+.page{display:none}.page.active{display:block}
+.box{background:#fff;margin:12px;padding:15px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.hero{background:#000;color:#fff;padding:18px;border-radius:18px}.hero h1{margin:0}.hero h1 span{color:#00E676}.hero p{color:#ccc}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #ddd;margin-top:8px;background:#fff;color:#000}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;font-weight:900;margin-top:8px;cursor:pointer;text-align:center;text-decoration:none;font-size:15px}
+.g{background:#00E676;color:#000}.bl{background:#000;color:#fff}.y{background:#FFD700}.r{background:#FF2D55;color:#fff}.gr{background:#eee}.b{background:#007BFF;color:#fff}.o{background:#FF6B00;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.grid button{padding:13px;border:0;border-radius:10px;font-weight:900}
+.list{line-height:1.8;font-size:14px;color:#444}
+/* WHATSAPP CHAT LIST */
+.chatlist{background:#fff;min-height:70vh;border-radius:18px;overflow:hidden}.chatrow{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid #eee;cursor:pointer}.chatrow:active{background:#F0F2F5}
+.ava{width:52px;height:52px;border-radius:50%;background:#00E676;color:#000;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;flex-shrink:0;overflow:hidden}.ava img{width:100%;height:100%;object-fit:cover}.ava.online{outline:3px solid #00E676;outline-offset:2px}
+.badge{background:#00E676;color:#000;border-radius:50%;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;padding:0 5px}
+.fab{position:fixed;bottom:20px;right:16px;width:58px;height:58px;border-radius:50%;background:#00E676;color:#000;border:0;font-size:26px;z-index:40;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.chatHead{background:#000;color:#fff;padding:10px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+.chatHead button{background:none;border:0;color:#fff;font-size:20px}
+.chatBody{background:#E5DDD5;height:calc(100vh - 190px);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:82%;padding:8px 10px 18px;border-radius:12px;font-size:14px;position:relative}.me{background:#D9FDD3;align-self:flex-end}.them{background:#fff;align-self:flex-start}.bubble small{position:absolute;right:8px;bottom:3px;font-size:10px;color:#888}
+.chatInput{display:flex;gap:6px;background:#EFEFEF;padding:8px;position:fixed;bottom:0;left:0;right:0;z-index:30}.chatInput input{flex:1;border:0;border-radius:25px;padding:12px 14px;margin:0}.chatInput button{width:48px;height:48px;border-radius:50%;border:0;font-size:20px}.mic{background:#00E676}.send{background:#00E676}
+.callBox{background:#000;color:#fff;padding:16px;text-align:center;position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center}.callBox video{width:90%;max-height:50vh;border-radius:14px;background:#222}
+.product{background:#fff;border-radius:16px;margin-top:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08)}.product img{width:100%;height:210px;object-fit:cover}.pbody{padding:13px}
+.map{width:100%;height:150px;border:0;border-radius:12px;margin-top:8px}
+.walletBox{background:#000;color:#fff;padding:18px;border-radius:18px;text-align:center}.walletBox h1{font-size:34px;margin:5px;color:#00E676}
+.escrowBox{background:linear-gradient(135deg,#FF6B00,#FFA500);padding:18px;border-radius:18px;text-align:center;color:#fff}.escrowBox h1{font-size:32px;margin:5px}
+.ceoBox{background:linear-gradient(135deg,#FFD700,#FFA500);padding:18px;border-radius:18px;text-align:center}.ceoBox h1{font-size:32px;margin:5px}
+.statusRow{display:flex;gap:12px;overflow:auto}.statusCircle{width:62px;height:62px;border-radius:50%;border:3px solid #00E676;padding:2px;flex-shrink:0}.statusCircle img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.viewer{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}.viewer img{max-width:100%;max-height:70vh}.viewer p{color:#fff}
+video{width:100%;border-radius:12px;background:#000}.liveBox{background:#FF2D55;color:#fff;padding:12px;border-radius:12px;text-align:center;font-weight:900}
+.boost{border:3px solid #FFD700!important}.warn{background:#FFF3CD;padding:12px;border-radius:12px;font-size:13px}
+.escrowCard{background:#FFF8E1;border:2px solid #FF6B00;padding:12px;border-radius:14px;margin-top:10px}
+.copyBox{background:#000;color:#00E676;padding:14px;border-radius:12px;text-align:center;font-size:18px;font-weight:900}
+/* AUTH SCREEN - FULL SCREEN LIKE WHATSAPP LOGIN */
+.auth{position:fixed;inset:0;background:#000;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}.auth h1{color:#fff;font-size:38px;margin:0}.auth h1 span{color:#00E676}.auth p{color:#ccc;text-align:center}.auth .card{background:#fff;width:100%;max-width:380px;padding:18px;border-radius:18px}.auth input{border:1px solid #ddd}
+.installBar{background:#FFD700;padding:12px;text-align:center;font-weight:900;display:none}.installBar button{background:#000;color:#fff;border:0;padding:10px 16px;border-radius:20px;font-weight:900;margin-left:8px}
+</style></head>
+<body>
+
+<!-- ===== REGISTER / LOGIN - SHOWS ONCE, THEN JUST LOGIN ===== -->
+<div id="authScreen" class="auth" style="display:none">
+<h1>CHAT<span>UG</span></h1><p id="authSub">Buy. Sell. Chat. Live. Earn.<br>🔒 Protected by Escrow</p>
+<div class="card" id="registerCard">
+<h2 style="margin:0">📝 Register Once</h2><p style="font-size:13px;color:#666;margin:4px 0">Register once. Next time you just login.</p>
+<input id="regName" placeholder="Full Name e.g. Atim Sabina">
+<input id="regPhone" placeholder="Phone e.g. 0777461051" type="tel">
+<input id="regPin" placeholder="Create 4-digit PIN e.g. 1234" type="password" maxlength="4" inputmode="numeric">
+<input id="regLoc" placeholder="Location e.g. Kampala, Wakiso">
+<button class="btn g" onclick="window.doRegister()">✅ REGISTER - JOIN CHATUG</button>
+<p style="text-align:center;font-size:13px">Already registered? <a href="#" onclick="window.showLogin();return false"><b>Login Here →</b></a></p>
+</div>
+<div class="card" id="loginCard" style="display:none">
+<h2 style="margin:0">🔓 Welcome Back!</h2><p style="font-size:13px;color:#666;margin:4px 0" id="loginWelcome">Login with your phone + PIN</p>
+<input id="loginPhone" placeholder="Your Phone" type="tel">
+<input id="loginPin" placeholder="Your 4-digit PIN" type="password" maxlength="4" inputmode="numeric">
+<button class="btn g" onclick="window.doLogin()">🔓 LOGIN TO CHATUG</button>
+<button class="btn bl" onclick="window.showRegister()">📝 New? Register</button>
+<p id="loginMsg" style="font-size:13px;color:red"></p>
+</div>
+</div>
+
+<div id="installBar" class="installBar">📲 Install CHATUG like WhatsApp<button onclick="window.installApp()">INSTALL APP</button><button onclick="document.getElementById('installBar').style.display='none'">✕</button></div>
+<div class="top"><b id="logoBtn" onclick="window.logoTap()">CHAT<span>UG</span></b><div><span id="topUser" style="font-size:13px;color:#00E676"></span> <button onclick="window.shareApp()">📤</button> <button onclick="window.doLogout()">🚪</button></div></div>
+<div class="menu" id="mainMenu">
+<button type="button" onclick="window.go('home')" data-page="home" class="on">🏠 Home</button>
+<button type="button" onclick="window.go('chats')" data-page="chats">💬 Chats</button>
+<button type="button" onclick="window.go('status')" data-page="status">🟢 Status</button>
+<button type="button" onclick="window.go('calls')" data-page="calls">📞 Calls</button>
+<button type="button" onclick="window.go('market')" data-page="market">🛒 Market</button>
+<button type="button" onclick="window.go('sell')" data-page="sell">🏪 Sell</button>
+<button type="button" onclick="window.go('live')" data-page="live">🔴 Live</button>
+<button type="button" onclick="window.go('wallet')" data-page="wallet">💰 Wallet</button>
+<button type="button" onclick="window.go('escrow')" data-page="escrow">🔒 Escrow</button>
+<button type="button" onclick="window.go('news')" data-page="news">📰 News</button>
+<button type="button" id="ceoTab" onclick="window.go('ceo')" data-page="ceo" style="display:none">👑 CEO</button>
+</div>
+
+<!-- HOME - PREVIOUS FORMAT -->
+<div id="page-home" class="page active"><div class="box" style="margin:12px;padding:0;background:transparent;box-shadow:none"><div class="hero"><h1>Buy. Sell. Chat. <span>Live. Earn.</span></h1><p id="welcomeText">Welcome!</p><p id="syncStatus" style="color:#00E676;font-size:12px">● Connecting...</p><p style="color:#ccc;font-size:13px">🔒 Protected by Escrow - Money is safe until you receive your order.</p><button class="btn g" onclick="window.testBtn()">🧪 TEST TAP</button><button class="btn g" onclick="window.go('market')">🛒 SHOP NOW</button><button class="btn y" onclick="window.shareApp()">📤 SHARE APP</button></div>
+<div class="box"><h2>🌍 World Chat</h2><div id="homeChatPreview" class="list">Connecting...</div><button class="btn g" onclick="window.openWorldChat()">💬 JOIN WORLD CHAT →</button></div>
+<div class="box"><h2>🔒 My Orders</h2><div id="homeEscrow" class="list">No orders yet</div><button class="btn o" onclick="window.go('escrow')">VIEW MY ORDERS →</button></div>
+<div class="box"><h2>🟢 Status</h2><div class="statusRow" id="homeStatus"></div><button class="btn bl" onclick="window.go('status')">VIEW STATUS →</button></div>
+<div class="box"><h2>🔴 Live Scores</h2><div class="list" id="realScores">Loading...</div><button class="btn r" onclick="window.go('live')">▶ WATCH LIVE</button></div>
+<div class="box"><h2>🔥 Market</h2><div class="list" id="homeMarket"></div><button class="btn bl" onclick="window.go('market')">SEE ALL →</button></div></div></div>
+
+<!-- CHATS WHATSAPP FORMAT -->
+<div id="page-chats" class="page"><div class="box" style="margin:12px;padding:0;background:transparent;box-shadow:none"><div style="background:#000;color:#fff;padding:12px;border-radius:18px 18px 0 0"><b>💬 Chats</b> <span style="color:#00E676" id="chatCount"></span></div><div style="background:#DCF8C6;padding:10px 14px;font-size:13px"><b>🌍 World Group:</b> Everyone chats here <button class="btn g" style="padding:8px" onclick="window.openWorldChat()">💬 OPEN WORLD GROUP →</button></div><div class="chatlist" id="chatList"></div></div><button class="fab" onclick="window.newChat()">💬</button></div>
+
+<!-- CHAT ROOM -->
+<div id="page-chatroom" class="page"><div class="chatHead"><button onclick="window.go('chats')">←</button><div class="ava" id="roomAva">W</div><div style="flex:1"><b id="roomName">World Group</b><br><small id="roomOnline" style="color:#00E676">online</small></div><button onclick="window.voiceCall()">📞</button><button onclick="window.videoCall()">📹</button></div><div class="chatBody" id="chatBody"></div><div class="chatInput"><input id="chatIn" placeholder="Message..."><button class="y" onclick="window.recordVoice()" id="micBtn">🎤</button><button class="send" onclick="window.sendChat()">➤</button></div></div>
+
+<div id="page-status" class="page"><div class="box"><h2>🟢 Status</h2><div style="background:#F5F5F5;padding:10px;border-radius:12px"><input id="statusText" placeholder="What is happening?"><label style="display:block;background:#00E676;padding:12px;border-radius:10px;text-align:center;font-weight:900;margin-top:8px;cursor:pointer">📸 ADD PHOTO<input type="file" id="statusPhoto" accept="image/*" style="display:none" onchange="window.previewStatus(this)"></label><img id="statusPreview" style="width:100%;border-radius:10px;margin-top:8px;display:none"><button class="btn g" onclick="window.addStatus()">🟢 POST STATUS</button></div><h3>Recent</h3><div id="statusList"></div></div></div>
+
+<div id="page-calls" class="page"><div class="box"><h2>📞 Calls</h2><p>Tap to call - real voice/video via camera/mic.</p><div id="callList"></div><button class="btn g" onclick="window.voiceCall()">📞 TEST VOICE CALL</button><button class="btn b" onclick="window.videoCall()">📹 TEST VIDEO CALL</button></div></div>
+
+<div id="page-market" class="page"><div class="box"><h2>🛒 Market - 🔒 Escrow Protected</h2><input placeholder="🔍 Search..." oninput="window.filterM(this.value)"><div style="display:flex;gap:6px;margin-top:8px"><button class="y" style="flex:1;padding:10px;border:0;border-radius:20px;font-weight:800" onclick="window.filterLoc('ALL')">ALL</button><button class="gr" style="flex:1;padding:10px;border:0;border-radius:20px;font-weight:800" onclick="window.filterLoc('Kampala')">KAMPALA</button><button class="gr" style="flex:1;padding:10px;border:0;border-radius:20px;font-weight:800" onclick="window.filterLoc('Wakiso')">WAKISO</button><button class="gr" style="flex:1;padding:10px;border:0;border-radius:20px;font-weight:800" onclick="window.filterLoc('Mukono')">MUKONO</button></div><div id="marketList"></div></div></div>
+
+<div id="page-sell" class="page"><div class="box"><h2>🏪 Sell</h2><input id="pName" placeholder="Product name"><label style="display:block;background:#FFD700;padding:14px;border-radius:12px;text-align:center;font-weight:900;margin-top:8px;cursor:pointer">📸 ADD PHOTO<input type="file" id="pPhoto" accept="image/*" style="display:none" onchange="window.previewPhoto(this)"></label><img id="photoPreview" style="width:100%;border-radius:12px;margin-top:8px;display:none"><input id="pPrice" type="number" placeholder="Price UGX"><input id="pLoc" placeholder="📍 Location"><input id="pArea" placeholder="Exact Place"><input id="pPhone" placeholder="Your MTN for payout"><button class="btn g" onclick="window.addProduct()">📤 POST TO EVERYONE</button><button class="btn y" onclick="window.boostLast()">⭐ BOOST - 5,000</button><p id="sellMsg"></p></div></div>
+
+<div id="page-live" class="page"><div class="box"><h2>🔴 Live • 📰 News • ⚽ Sports</h2><div class="liveBox">🔴 REAL LIVE</div><div class="list" id="liveScores">Loading...</div><button class="btn r" onclick="window.goLive()">📹 GO LIVE</button><video id="liveVideo" autoplay playsinline muted style="display:none"></video><div id="liveControls" style="display:none"><button class="btn r" onclick="window.stopLive()">🔴 STOP</button><button class="btn y" onclick="window.switchCamera()">🔄 SWITCH</button></div><label style="display:block;background:#FFD700;padding:14px;border-radius:12px;text-align:center;font-weight:900;cursor:pointer;margin-top:10px">🎥 RECORD VIDEO<input type="file" id="liveFile" accept="video/*" capture="user" style="display:none" onchange="window.previewLiveFile(this)"></label><video id="liveFileVideo" controls style="display:none"></video><p id="liveMsg"></p><h3>⚽ Live Sports</h3><button class="btn r" onclick="window.openSafe('https://www.youtube.com/results?search_query=live+football+today')">▶ LIVE FOOTBALL</button><h3>📰 Live News</h3><div id="realNews">Loading...</div><button class="btn r" onclick="window.openSafe('https://www.youtube.com/results?search_query=ntv+uganda+live+news')">▶ NTV LIVE</button><button class="btn r" onclick="window.openSafe('https://www.youtube.com/results?search_query=bbc+news+live')">▶ BBC LIVE</button></div></div>
+
+<div id="page-wallet" class="page"><div class="box"><h2>💰 My Wallet - Real Money</h2><div class="walletBox"><small>Available Balance</small><h1>UGX <span id="bal">50,000</span></h1><small>Withdraw Fee 500</small></div><div class="escrowBox" style="margin-top:10px"><small>🔒 Held in Escrow</small><h1>UGX <span id="escrowBal">0</span></h1></div><div class="grid"><button class="g" onclick="window.showTopUp()">➕ ADD MONEY</button><button class="y" onclick="document.getElementById('wBox').style.display='block'">💸 WITHDRAW</button></div>
+<div id="topUpBox" style="display:none;background:#FFF8E1;padding:14px;border-radius:12px;margin-top:10px;border:2px solid #FF6B00"><b>➕ ADD MONEY - REAL MTN</b><p>1. MTN MoMo → Send Money<br>2. Send to Escrow:</p><div class="copyBox">0777***051</div><button class="btn bl" onclick="window.copyCeoNumber()">📋 COPY FULL NUMBER</button><input id="topUpAmount" type="number" placeholder="Amount you sent"><input id="topUpTx" placeholder="MTN TxID from SMS"><button class="btn g" onclick="window.confirmTopUp()">✅ I SENT</button><p id="topUpMsg"></p></div>
+<div id="wBox" style="display:none;background:#F5F5F5;padding:14px;border-radius:12px;margin-top:10px"><b>💸 WITHDRAW</b><select id="wMethod"><option>MTN Mobile Money</option><option>Airtel Money</option></select><input id="wPhone" placeholder="Your MTN Number"><input id="wAmount" type="number" placeholder="Amount Min 1,000"><button class="btn r" onclick="window.doWithdraw()">✅ CONFIRM</button><p id="wMsg"></p></div>
+<div class="list" id="history" style="margin-top:10px">History: ✅ +50,000</div><button class="btn o" onclick="window.go('escrow')">🔒 MY ORDERS →</button></div></div>
+
+<div id="page-escrow" class="page"><div class="box"><h2>🔒 Auto Escrow - Real Money</h2><div class="warn">Pay → Locked in Cloud → Seller delivers → You confirm OR 48h auto-release. Dispute = auto-refund 72h. Auto System runs even if CEO offline.</div><div style="background:#000;color:#fff;padding:14px;border-radius:14px;margin-top:10px;text-align:center"><small>Total Locked</small><h1 style="color:#FFA500;margin:5px">UGX <span id="escrowBal2">0</span></h1><small id="escrowCount">0 active</small></div><div id="escrowList"></div><button class="btn y" onclick="window.checkAutoRelease()">🔄 CHECK AUTO-RELEASE</button></div></div>
+
+<div id="page-ceo" class="page"><div class="box"><h2>👑 CEO Private</h2><div class="ceoBox"><small>Earnings in Cloud</small><h1>UGX <span id="ceoBal">0</span></h1></div><div class="escrowBox" style="margin-top:10px"><small>Pending Escrow</small><h1>UGX <span id="ceoPending">0</span></h1></div><p><b>Escrow Bank:</b> 0777461051 - Atim Sabina<br><small>Only you. PIN 1051</small></p><div id="ceoHistory">None</div><div id="pendingTopUps">None</div><div id="pendingWithdraws">None</div><div id="ceoEscrowList">None</div><button class="btn g" onclick="window.shareApp()">📤 SHARE</button><button class="btn y" onclick="window.withdrawCEO()">💸 WITHDRAW PROFIT</button><button class="btn r" onclick="window.lockCEO()">🔒 LOCK CEO</button></div></div>
+
+<div id="page-news" class="page"><div class="box"><h2>📰 News</h2><button class="btn r" onclick="window.openSafe('https://www.youtube.com/results?search_query=ntv+uganda+live+news')">▶ NTV LIVE</button><button class="btn r" onclick="window.openSafe('https://www.youtube.com/results?search_query=al+jazeera+live')">▶ AL JAZEERA LIVE</button><div id="realNews2" class="list" style="margin-top:10px">Loading...</div></div></div>
+
+<div class="viewer" id="statusViewer"><p id="statusViewerName"></p><img id="statusViewerImg"><p id="statusViewerText"></p><button class="btn r" style="max-width:300px" onclick="window.closeStatus()">✕ CLOSE</button></div>
+<div class="callBox" id="callBox"><div style="width:90px;height:90px;border-radius:50%;background:#00E676;display:flex;align-items:center;justify-content:center;font-size:40px;color:#000" id="callAvatar">🌍</div><h2 id="callText">📞 Calling...</h2><p id="callTimer">00:00</p><video id="myVideo" autoplay muted playsinline style="display:none"></video><div style="display:flex;gap:12px;margin-top:16px"><button style="width:60px;height:60px;border-radius:50%;border:0;font-size:24px;background:#333;color:#fff" onclick="window.toggleMute()">🎤</button><button style="width:60px;height:60px;border-radius:50%;border:0;font-size:24px;background:#333;color:#fff" onclick="window.switchCamera()">🔄</button><button style="width:60px;height:60px;border-radius:50%;border:0;font-size:24px;background:#FF2D55;color:#fff" onclick="window.endCall()">📞</button></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script>
+// ===== BUTTONS FIRST =====
+var CEO_MOMO="0777461051"; var CEO_PIN="1051"; var logoTaps=0; var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferredPrompt=e; document.getElementById('installBar').style.display='block'; });
+window.installApp=function(){ if(deferredPrompt){ deferredPrompt.prompt(); } else { alert('📲 Chrome → ⋮ → Add to Home Screen\nTo install like WhatsApp'); } };
+window.testBtn=function(){ alert('✅ BUTTONS WORK! V24 Black + Green + Gold + Login!'); };
+window.logoTap=function(){ logoTaps++; if(logoTaps>=5){ logoTaps=0; var pin=prompt('👑 CEO PIN:'); if(pin===CEO_PIN){ document.getElementById('ceoTab').style.display='block'; window.go('ceo'); alert('👑 Welcome CEO!'); } else if(pin!==null) alert('❌ Wrong PIN'); } };
+window.lockCEO=function(){ document.getElementById('ceoTab').style.display='none'; window.go('home'); };
+window.go=function(id){ try{ var pages=document.querySelectorAll('.page'); for(var i=0;i<pages.length;i++) pages[i].classList.remove('active'); var el=document.get
