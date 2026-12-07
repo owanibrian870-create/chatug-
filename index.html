@@ -1,71 +1,96 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHATUG</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}body{background:#fff;padding-bottom:70px}
-.wa{background:#075e54;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}.wa b{font-size:22px}
-.tabs{display:flex;background:#075e54;position:sticky;top:48px;z-index:20}.tabs button{flex:1;padding:12px;color:#b9d9bc;background:none;border:none;font-weight:700}.tabs button.on{color:#fff;border-bottom:3px solid #fff}
-.page{display:none}.page.on{display:block}.card{background:#fff;padding:10px;border-bottom:1px solid #eee}
-.row{display:flex;gap:10px;align-items:center}.ava{width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden;border:3px solid #25d366}.ava img{width:100%;height:100%;object-fit:cover}
-.btn{background:#25d366;border:none;padding:11px;border-radius:20px;font-weight:700;width:100%;margin-top:8px}.btn2{background:#075e54;color:#fff}.btnG{background:#f0f0f0}
-input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:20px;margin-top:7px}
-.chatbox{height:320px;overflow:auto;background:#ece5dd;padding:10px}.msg{max-width:82%;padding:7px 10px;border-radius:10px;margin:5px 0;font-size:15px;position:relative;padding-bottom:18px}.me{background:#dcf8c6;margin-left:auto}.other{background:#fff}.bot{background:#fff;border-left:4px solid #25d366}.time{position:absolute;right:6px;bottom:2px;font-size:10px;color:#777}
-.small{font-size:12px;color:#666}.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:99}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd}.nav button{flex:1;padding:10px 2px;border:none;background:none;font-size:11px}.nav button.on{color:#075e54;font-weight:800}
-.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:100;padding:16px}.modal.on{display:flex}.mbox{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:380px}
-.full{position:fixed;inset:0;background:#000;color:#fff;z-index:200;display:none;flex-direction:column}.full.on{display:flex}.bar{height:4px;background:#444;margin:10px}.bar i{display:block;height:100%;background:#fff;width:0%}
-.callbox{position:fixed;inset:0;background:#111;color:#fff;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center}.callbox.on{display:flex}.callbox video{width:92%;border-radius:16px;background:#000}
-.live{background:#000;color:#fff;border-radius:14px;overflow:hidden;margin:8px}.live video{width:100%;height:300px;object-fit:cover}
-.wallet{background:linear-gradient(135deg,#075e54,#25d366);color:#fff;border-radius:16px;padding:18px;margin:8px}.big{font-size:32px;font-weight:800}
-.cat{display:flex;gap:8px;overflow-x:auto;padding:8px}.cat button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:#fff}.cat button.on{background:#075e54;color:#fff}
-</style></head>
-<body>
-<div class="wa"><b>CHATUG</b><div>📷 🔍 ⋮</div></div>
-<div class="tabs"><button onclick="tab('chats',this)" class="on">CHATS</button><button onclick="tab('status',this)">STATUS</button><button onclick="tab('calls',this)">CALLS</button><button onclick="tab('market',this)">MARKET</button><button onclick="tab('wallet',this)">WALLET</button><button onclick="tab('live',this)">LIVE</button></div>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatUG - Buy, Sell, Play</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial;background:#0f1115;color:#fff;padding-bottom:80px}
+header{background:#1a1d24;padding:14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-weight:900;font-size:22px;color:#00e676}.logo span{color:#ff9800}
+.search{flex:1;margin:0 10px;background:#2a2e37;border:none;padding:9px;border-radius:20px;color:#fff;width:100%}
+.page{display:none;padding:14px}.page.active{display:block}
+.card{background:#1a1d24;border-radius:14px;padding:14px;margin-bottom:12px}
+.btn{background:#00e676;color:#000;border:none;padding:11px 16px;border-radius:10px;font-weight:800;width:100%;margin-top:8px}
+.btn2{background:#ff9800;color:#000;border:none;padding:10px;border-radius:10px;font-weight:800;width:100%;margin-top:8px}
+input,select,textarea{width:100%;padding:11px;margin-top:8px;background:#2a2e37;border:none;border-radius:10px;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{background:#2a2e37;border-radius:12px;overflow:hidden}
+.item img{width:100%;height:110px;object-fit:cover;background:#333}.item div{padding:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#1a1d24;display:flex;justify-content:space-around;padding:10px 0;z-index:20}
+nav button{background:none;border:none;color:#aaa;font-size:12px}.nav-active{color:#00e676!important;font-weight:900}
+.game-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.cell{background:#2a2e37;height:70px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;border-radius:10px}
+#photoPreview{width:100%;height:160px;object-fit:cover;border-radius:12px;display:none;margin-top:10px;background:#333}
+.badge{background:#ff9800;color:#000;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800}
+</style></head><body>
+<header><div class="logo">Chat<span>UG</span></div><input class="search" placeholder="Search in Kisubi..."><div>🔔</div></header>
 
-<div id="chats" class="page on"><div style="padding:8px"><input id="search" placeholder="Search..." oninput="renderChats()"></div><div id="chatList"></div><div id="chatView" class="card hide" style="border:none"><div class="row" style="background:#075e54;color:#fff;padding:10px;border-radius:10px"><span onclick="closeChat()">←</span><div class="ava" id="cAva" style="width:38px;height:38px;border:none">👤</div><b id="chatName"></b><span class="small" style="color:#d0f0d5">online</span></div><div id="chatBox" class="chatbox"></div><div class="row"><input id="chatInput" placeholder="Message"><button onclick="sendMsg()" style="width:48px;height:44px;background:#25d366;border:none;border-radius:50%">➤</button></div><div class="row"><button class="btn btnG" onclick="startCall('voice')">📞 Voice</button><button class="btn btnG" onclick="startCall('video')">📹 Video</button></div></div><div class="card"><b>🤖 CHATUG Auto 24/7</b><p class="small">Works even when owner is offline. 1=Shops 2=Delivery 3=Wallet</p><button class="btn" onclick="openChat('CHATUG Auto')">Chat Auto</button></div></div>
+<!-- HOME -->
+<div id="home" class="page active"><div class="card"><h2>Welcome to ChatUG 👋</h2><p style="color:#aaa;margin-top:6px">Buy • Sell • Play Games Online in Kisubi</p><button class="btn" onclick="show('sell')">+ Sell Something</button><button class="btn2" onclick="show('games')">🎮 Play Games Online</button></div>
+<div class="card"><h3>🔥 Trending Now</h3><div class="grid" id="homeGrid"></div></div></div>
 
-<div id="status" class="page"><div class="card row"><div class="ava">👤</div><div style="flex:1"><b>My Status</b><div class="small">Tap + to add</div></div><button onclick="showModal('status')" style="padding:8px 12px;border-radius:20px;border:none;background:#25d366;font-weight:700">+ Add</button></div><div id="statusList"></div></div>
-<div id="calls" class="page"><div id="callList"></div><div class="card"><b>Real Calls - Camera / Mic</b><button class="btn" onclick="startCall('video')">📹 Start Video Call</button><button class="btn btn2" onclick="startCall('voice')">📞 Start Voice Call</button></div></div>
-<div id="market" class="page"><div class="cat"><button onclick="filterShop('All',this)" class="on">All</button><button onclick="filterShop('Boutique',this)">👗 Boutique</button><button onclick="filterShop('Shop',this)">🛍️ Shop</button><button onclick="filterShop('Hotel',this)">🏨 Hotel</button><button onclick="filterShop('Food',this)">🍔 Food</button></div><div class="card"><b>Order from Shops, Boutiques & Hotels</b><p class="small">Platform only connects you. Shops own + deliver. Money held in Auto-Escrow until you confirm.</p></div><div id="products"></div></div>
-<div id="wallet" class="page"><div class="wallet"><div class="small">YOUR WALLET • UGX</div><div class="big" id="bal">UGX 0</div><div class="row"><button class="btn" onclick="showModal('add')">+ Add</button><button class="btn btn2" onclick="showModal('send')">Send</button></div></div><div class="card"><b>Orders / Escrow</b><div id="walletHist"><p class="small">No orders yet.</p></div></div></div>
-<div id="live" class="page"><div class="card"><b>📺 Live - Tap Play</b></div><div id="liveList"></div></div>
+<!-- MARKET -->
+<div id="market" class="page"><h2>Marketplace</h2><div class="grid" id="marketGrid" style="margin-top:10px"></div></div>
 
-<div id="modal" class="modal"><div class="mbox"><h3 id="mTitle"></h3><p id="mText" class="small"></p><div id="mBody"></div><div class="row" style="margin-top:12px"><button class="btn btnG" onclick="closeModal()">Cancel</button><button class="btn" onclick="modalOk()">OK</button></div></div></div>
-<div id="statusView" class="full"><div class="bar"><i id="prog"></i></div><div class="row" style="padding:0 14px"><b id="svName"></b><span style="margin-left:auto" onclick="closeStatus()">✕</span></div><img id="svImg" style="flex:1;object-fit:cover;width:100%"><p id="svText" style="padding:14px;font-size:18px"></p><div class="row" style="padding:10px"><input id="statusReply" placeholder="Reply..."><button onclick="replyStatus()" style="padding:10px 16px;background:#25d366;border:none;border-radius:20px">➤</button></div><p style="text-align:center;padding-bottom:10px">👁️ <span id="svViews">0</span> • <span onclick="likeStatus()" style="font-size:20px">❤️ Like</span> <span id="svLikes">0</span></p></div>
-<div id="callView" class="callbox"><h2 id="callTitle">Video Call</h2><video id="callVideo" autoplay playsinline muted></video><p id="callStatus" style="margin:12px">Connecting...</p><button onclick="endCall()" style="padding:14px 20px;background:red;color:#fff;border:none;border-radius:50%">📞 End</button></div>
+<!-- SELL -->
+<div id="sell" class="page"><div class="card"><h2>Register Your Shop / Sell</h2><p style="color:#aaa">Publish Business → Add photo so buyers trust you</p>
+<input id="pTitle" placeholder="What are you selling? e.g. iPhone 11">
+<input id="pPrice" type="number" placeholder="Price UGX e.g. 450000">
+<input id="pPhone" placeholder="Your WhatsApp e.g. 0700000000">
+<label style="display:block;margin-top:12px;font-weight:800">📸 Add Photo of Product</label>
+<input type="file" id="pPhoto" accept="image/*" onchange="previewPhoto(event)">
+<img id="photoPreview">
+<textarea id="pDesc" placeholder="Describe it..."></textarea>
+<button class="btn" onclick="publishBusiness()">Publish Business →</button>
+<p id="sellMsg" style="margin-top:8px;color:#00e676"></p></div>
+<div class="card"><h3>Your Listings</h3><div id="myListings" style="color:#aaa">No listings yet.</div></div></div>
 
-<div class="nav"><button onclick="tab('chats',this)" class="on">💬<br>Chats</button><button onclick="tab('status',this)">🟢<br>Status</button><button onclick="tab('calls',this)">📞<br>Calls</button><button onclick="tab('market',this)">🛍️<br>Market</button><button onclick="tab('wallet',this)">👛<br>Wallet</button><button onclick="tab('live',this)">📺<br>Live</button></div>
-<div id="toast" class="toast"></div>
+<!-- WALLET -->
+<div id="wallet" class="page"><div class="card"><h3>My Wallet</h3><h1 id="bal">UGX 0</h1><button class="btn" onclick="addMoney()">+ Add Money (MTN MoMo)</button></div></div>
+
+<!-- LIVE -->
+<div id="live" class="page"><div class="card"><h3>🔴 Live Sellers</h3><p style="color:#aaa">Go live to sell faster</p><button class="btn2" onclick="alert('Live starting... Allow camera')">Start Live</button></div></div>
+
+<!-- GAMES -->
+<div id="games" class="page">
+<div class="card"><h2>🎮 Play Games Online With People</h2><p style="color:#aaa">Create a room, send code to friend, play live!</p>
+<label>Your Name</label><input id="gName" placeholder="e.g. Ryan">
+<label>Room Code</label><input id="roomCode" placeholder="e.g. KISUBI123">
+<button class="btn" onclick="createRoom()">Create Room & Wait for Friend</button>
+<button class="btn2" onclick="joinRoom()">Join Friend's Room</button>
+<p id="gameStatus" style="margin-top:10px;color:#00e676">Not connected. Create or Join.</p></div>
+<div class="card"><h3>Tic Tac Toe — Online</h3><p id="turnInfo">You are X. Make a move.</p><div class="game-board" id="board"></div>
+<button class="btn" onclick="resetGame()">Reset Game</button></div>
+<div class="card"><h3>Quick Games (No Friend Needed)</h3><button class="btn2" onclick="playRPS()">✊ Rock Paper Scissors vs Computer</button><p id="rpsResult" style="margin-top:8px"></p>
+<p style="margin-top:10px;color:#aaa">More games coming: Ludo, Snake, Memory.</p></div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="page"><div class="card"><h3>Settings</h3><p>Profile: Smart Ryan — Kisubi</p><p style="color:#aaa;margin-top:6px">Language: English • UGX</p></div></div>
+
+<nav>
+<button class="nav-active" onclick="show('home',this)">🏠<br>Home</button>
+<button onclick="show('market',this)">🛍️<br>Market</button>
+<button onclick="show('sell',this)">➕<br>Sell</button>
+<button onclick="show('games',this)">🎮<br>Games</button>
+<button onclick="show('wallet',this)">💰<br>Wallet</button>
+<button onclick="show('live',this)">🔴<br>Live</button>
+</nav>
+
 <script>
-let balance=parseInt(localStorage.getItem('ch_bal')||0);
-let products=JSON.parse(localStorage.getItem('ch_prod')||'null')||[{type:"Boutique",shop:"Nakato Boutique",name:"Ladies Dress",price:35000,phone:"0771234567",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400"},{type:"Shop",shop:"Kampala Shoes Shop",name:"Sneakers",price:65000,phone:"0709876543",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"},{type:"Hotel",shop:"Kisubi Lake Hotel",name:"Double Room / Night",price:90000,phone:"0781112233",img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400"},{type:"Food",shop:"Mama Naki Food",name:"Rolex Combo",price:8000,phone:"0785551122",img:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400"}];
-let chats=[{name:"Nakato Boutique",last:"Dress available ✅",time:"5:10 PM",img:"👗"},{name:"Kisubi Lake Hotel",last:"Room available tonight",time:"4:00 PM",img:"🏨"},{name:"CHATUG Auto",last:"I work 24/7 🤖",time:"Now",img:"🤖"}];
-let statuses=[{name:"Nakato Boutique",text:"New dresses 35k ❤️",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",time:"10 min ago",views:128},{name:"Kisubi Lake Hotel",text:"Weekend offer 90k",img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600",time:"1h ago",views:342}];
-let lives=[{user:"@ntv_uganda",title:"News: Kampala Today",views:"12k",video:"https://www.w3schools.com/html/mov_bbb.mp4",poster:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600"},{user:"@sports_ug",title:"Sports Highlights",views:"8.5k",video:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",poster:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=600"}];
-let current=null,modalType='',pending=null,curStatus=0,stream=null;
-function save(){localStorage.setItem('ch_bal',balance);localStorage.setItem('ch_prod',JSON.stringify(products))}
-function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
-function tab(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.tabs button,.nav button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on')}
-function renderChats(){let q=(document.getElementById('search').value||'').toLowerCase();let l=chats.filter(c=>c.name.toLowerCase().includes(q));document.getElementById('chatList').innerHTML=l.map(c=>`<div class="card row" onclick="openChat('${c.name}')"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">${c.last}</div></div><div style="text-align:right"><div class="small">${c.time}</div><div style="color:#53bdeb;font-size:11px">✓✓</div></div></div>`).join('')}
-function renderProducts(f='All'){let l=f=='All'?products:products.filter(p=>p.type==f);document.getElementById('products').innerHTML=l.map(p=>`<div class="card"><img src="${p.img}" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:10px"><div class="row"><b>${p.name}</b><span style="margin-left:auto"><b>UGX ${p.price.toLocaleString()}</b></span></div><p class="small">${p.type}: ${p.shop} • ${p.phone}</p><p class="small">🛡️ Auto-Escrow • Seller delivers • ⭐ 4.8 • <span onclick="toast('Seller reported')" style="color:red;text-decoration:underline">Report</span></p><button class="btn" onclick="openChat('${p.shop}')">💬 Chat ${p.type}</button><button class="btn btn2" onclick="buy(${products.indexOf(p)})">Buy - Auto Escrow</button></div>`).join('')}
-function filterShop(c,el){document.querySelectorAll('#market .cat button').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderProducts(c)}
-function renderStatus(){document.getElementById('statusList').innerHTML=statuses.map((s,i)=>`<div class="card row" onclick="openStatus(${i})"><div class="ava"><img src="${s.img}"></div><div style="flex:1"><b>${s.name}</b><div class="small">${s.time} • 👁️ ${s.views}</div></div><span>👁️</span></div>`).join('')}
-function renderCalls(){document.getElementById('callList').innerHTML=chats.map(c=>`<div class="card row"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">📞 Voice • Today</div></div><button onclick="startCall('voice')" style="padding:8px;border:none;background:#25d366;border-radius:50%">📞</button><button onclick="startCall('video')" style="padding:8px;border:none;background:#eee;border-radius:50%">📹</button></div>`).join('')}
-function renderLive(){document.getElementById('liveList').innerHTML=lives.map(l=>`<div class="live"><video controls poster="${l.poster}" preload="none"><source src="${l.video}" type="video/mp4"></video><div style="padding:12px"><span style="background:#ff0050;padding:3px 8px;border-radius:10px;font-size:11px">● LIVE • ${l.views}</span><h3>${l.user}</h3><p>${l.title} - Tap Play</p><div class="row"><button class="btn" onclick="toast('❤️ Liked!')">❤️ Like</button><button class="btn btn2" onclick="toast('💬 Comment sent')">💬 Comment</button></div></div></div>`).join('')}
-function openChat(n){current=n;document.getElementById('chatName').textContent=n;document.getElementById('cAva').textContent=n[0];document.getElementById('chatView').classList.remove('hide');let b=document.getElementById('chatBox');let saved=localStorage.getItem('chat_'+n);b.innerHTML=saved||`<div class="msg other">Hello! Welcome to ${n}<span class="time">Now ✓✓</span></div>`;if(n.includes('Auto')&&!saved)b.innerHTML+=`<div class="msg bot">🤖 Hi! Auto 24/7. 1=Shops 2=Delivery 3=Wallet<span class="time">Now ✓✓</span></div>`}
-function closeChat(){document.getElementById('chatView').classList.add('hide')}
-function sendMsg(){let inp=document.getElementById('chatInput');if(!inp.value)return;let b=document.getElementById('chatBox');let tm=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});b.innerHTML+=`<div class="msg me">${inp.value}<span class="time">${tm} ✓✓</span></div>`;localStorage.setItem('chat_'+current,b.innerHTML);let t=inp.value.toLowerCase();inp.value='';setTimeout(()=>{let r="Thanks! Seller will reply.";if(current.includes('Auto')){if(t.includes('1'))r="🤖 Boutiques, Shops, Hotels in Market tab.";else if(t.includes('2'))r="🤖 Delivery Kampala 5k, Wakiso 8k.";else if(t.includes('3'))r="🤖 Wallet: UGX "+balance.toLocaleString();else r="🤖 Auto-forwarded. No owner needed.";b.innerHTML+=`<div class="msg bot">${r}<span class="time">${tm} ✓✓</span></div>`;localStorage.setItem('chat_'+current,b.innerHTML);b.scrollTop=9999}},700);b.scrollTop=9999}
-function buy(i){pending=i;showModal('buy');let p=products[i];document.getElementById('mTitle').textContent='Confirm Order - Auto Escrow';document.getElementById('mText').textContent=p.name+' - UGX '+p.price.toLocaleString()+' from '+p.shop;document.getElementById('mBody').innerHTML=`<p class="small">Order ID: CH-${Date.now().toString().slice(-6)}<br>🛡️ Held in Escrow. Auto-release after delivery confirmed.</p>`}
-function openStatus(i){curStatus=i;document.getElementById('statusView').classList.add('on');document.getElementById('svName').textContent=statuses[i].name;document.getElementById('svText').textContent=statuses[i].text;document.getElementById('svImg').src=statuses[i].img;document.getElementById('svViews').textContent=statuses[i].views;let w=0;let it=setInterval(()=>{w+=10;document.getElementById('prog').style.width=w+'%';if(w>=100)clearInterval(it)},100)}
-function closeStatus(){document.getElementById('statusView').classList.remove('on')}
-function likeStatus(){toast('❤️ Liked');document.getElementById('svLikes').textContent=parseInt(document.getElementById('svLikes').textContent||0)+1}
-function replyStatus(){let v=document.getElementById('statusReply').value;if(v){toast('💬 Reply sent');openChat(statuses[curStatus].name);closeStatus()}}
-async function startCall(type){document.getElementById('callView').classList.add('on');document.getElementById('callTitle').textContent=type=='video'?'Real Video Call':'Real Voice Call';document.getElementById('callStatus').textContent='Requesting camera/mic...';try{stream=await navigator.mediaDevices.getUserMedia({video:type=='video',audio:true});document.getElementById('callVideo').srcObject=stream;document.getElementById('callStatus').textContent='✅ LIVE - Real camera'}catch(e){document.getElementById('callStatus').textContent='⚠️ Allow camera in browser. In full app this connects to other person.'}}
-function endCall(){if(stream)stream.getTracks().forEach(t=>t.stop());document.getElementById('callView').classList.remove('on')}
-function showModal(t){modalType=t;document.getElementById('modal').classList.add('on');if(t=='add'){document.getElementById('mTitle').textContent='Add Money';document.getElementById('mText').textContent='';document.getElementById('mBody').innerHTML=`<input id="modalInput" placeholder="Amount UGX" type="number">`}if(t=='send'){document.getElementById('mTitle').textContent='Send Money';document.getElementById('mText').textContent='';document.getElementById('mBody').innerHTML=`<input id="modalInput2" placeholder="Number 077..."><input id="modalInput" placeholder="Amount" type="number">`}if(t=='status'){document.getElementById('mTitle').textContent='New Status';document.getElementById('mText').textContent='';document.getElementById('mBody').innerHTML=`<input id="modalInput" placeholder="What is happening?">`}}
-function closeModal(){document.getElementById('modal').classList.remove('on')}
-function modalOk(){if(modalType=='add'){let v=parseInt(document.getElementById('modalInput').value||0);if(v>0){balance+=v;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();save();toast('Added UGX '+v)}}if(modalType=='send'){let v=parseInt(document.getElementById('modalInput').value||0);if(v>0&&balance>=v){balance-=v;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();save();toast('Sent UGX '+v)}else toast('Not enough balance')}if(modalType=='status'){let v=document.getElementById('modalInput').value;if(v){statuses.unshift({name:"You",text:v,img:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600",time:"Just now",views:1});renderStatus();toast('Status posted!')}}if(modalType=='buy'){let p=products[pending];if(balance>=p.price){balance-=p.price;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>🛒 ${p.name} - UGX ${p.price} • Escrow HELD</p>`;save();toast('Order placed! Auto-Escrow ON')}else toast('Add Money first')}closeModal()}
-document.getElementById('bal').textContent='UGX '+balance.toLocaleString();
-renderChats();renderProducts();renderStatus();renderCalls();renderLive();
+let products=[{t:"Fresh Rolex - Kisubi",p:"UGX 5,000",img:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400"},{t:"iPhone 11 - Clean",p:"UGX 450,000",img:"https://images.unsplash.com/photo-1591337676887-a217a6970a8a?w=400"},{t:"Boda Boda Jacket",p:"UGX 35,000",img:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400"}];
+let myPhoto="";
+function render(){let h="";products.forEach(x=>{h+=`<div class="item"><img src="${x.img}"><div><b>${x.t}</b><br><span style="color:#00e676">${x.p}</span><br><span class="badge">Kisubi</span></div></div>`});document.getElementById('homeGrid').innerHTML=h;document.getElementById('marketGrid').innerHTML=h;}
+render();
+function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('nav-active'));if(btn)btn.classList.add('nav-active');window.scrollTo(0,0);}
+function previewPhoto(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){myPhoto=r.result;let im=document.getElementById('photoPreview');im.src=myPhoto;im.style.display='block'};r.readAsDataURL(f);}
+function publishBusiness(){let t=document.getElementById('pTitle').value,p=document.getElementById('pPrice').value;if(!t||!p){alert('Add title and price');return;}let img=myPhoto||"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400";products.unshift({t:t,p:"UGX "+Number(p).toLocaleString(),img:img});render();document.getElementById('sellMsg').innerText="✅ Published! Buyers can now see it in Market.";document.getElementById('myListings').innerHTML=`<div class="item"><img src="${img}"><div><b>${t}</b> - UGX ${p}</div></div>`;show('market');}
+function addMoney(){let a=prompt("How much to add?");if(a){document.getElementById('bal').innerText="UGX "+Number(a).toLocaleString();}}
+
+// --- GAMES ONLINE ---
+let peer=null,conn=null,mySymbol="X",boardState=["","","","","","","","",""],myTurn=true;
+function buildBoard(){let b=document.getElementById('board');b.innerHTML="";boardState.forEach((v,i)=>{let d=document.createElement('div');d.className='cell';d.innerText=v;d.onclick=()=>makeMove(i);b.appendChild(d);});}
+buildBoard();
+function makeMove(i){if(boardState[i]!=""||!myTurn)return;boardState[i]=mySymbol;myTurn=false;document.getElementById('turnInfo').innerText="Waiting for friend...";buildBoard();checkWin();if(conn)conn.send({type:"move",i:i,sym:mySymbol});}
+function receiveMove(i,sym){boardState[i]=sym;myTurn=true;document.getElementById('turnInfo').innerText="Your turn!";buildBoard();checkWin();}
+function checkWin(){let w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(let c of w){if(boardState[c[0]]&&boardState[c[0]]==boardState[c[1]]&&boardState[c[1]]==boardState[c[2]]){document.getElementById('turnInfo').innerText="🎉 "+boardState[c[0]]+" Wins!";return;}}}
+function resetGame(){boardState=["","","","","","","","",""];myTurn=(mySymbol=="X");buildBoard();if(conn)conn.send({type:"reset"});}
+function createRoom(){let code=document.getElementById('roomCode').value.trim()||"KISUBI"+Math.floor(Math.random()*1000);document.getElementById('roomCode').value=code;mySymbol="X";myTurn=true;peer=new Peer("chatug-"+code);peer.on('open',()=>{document.getElementById('gameStatus').innerText="✅ Room "+code+" created! Send code to friend. Waiting...";});peer.on('connection',c=>{conn=c;conn.on('data',d=>{if(d.type=="move")receiveMove(d.i,d.sym);if(d.type=="reset"){boardState=["","","","","","","","",""];buildBoard();}});document.getElementById('gameStatus').innerText="✅ Friend Joined! You are X, start!";});}
+function joinRoom(){let code=document.getElementById('roomCode').value.trim();if(!code){alert('Enter friend room code');return;}mySymbol="O";myTurn=false;peer=new Peer();peer.on('open',()=>{conn=peer.connect("chatug-"+code);conn.on('open',()=>{document.getElementById('gameStatus').innerText="✅ Connected to "+code+"! You are O. Wait for X.";});conn.on('data',d=>{if(d.type=="move")receiveMove(d.i,d.sym);if(d.type=="reset"){boardState=["","","","","","","","",""];buildBoard();}});});}
+function playRPS(){let c=["Rock","Paper","Scissors"][Math.floor(Math.random()*3)];let u=prompt("Type Rock, Paper or Scissors");if(!u)return;document.getElementById('rpsResult').innerText=`You: ${u} | Computer: ${c} — ${u.toLowerCase()==c.toLowerCase()?"Draw!":((u.toLowerCase()=="rock"&&c=="Scissors")||(u.toLowerCase()=="paper"&&c=="Rock")||(u.toLowerCase()=="scissors"&&c=="Paper")?"You Win 🎉":"You Lose")}`;}
 </script></body></html>
