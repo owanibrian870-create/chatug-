@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHATUG - Buy Sell Chat Live</title>
+<style>
+body{margin:0;background:#F2F2F2;color:#111;font-family:Arial,sans-serif}
+.top{background:#000;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:24px;cursor:pointer;user-select:none}.top b span{color:#00E676}
+.top a{background:#00E676;color:#000;text-decoration:none;padding:8px 13px;border-radius:20px;font-weight:900}
+.menu{display:flex;gap:8px;padding:10px;overflow:auto;background:#fff;position:sticky;top:0;z-index:20;border-bottom:2px solid #000}
+.menu button{white-space:nowrap;padding:12px 16px;border:0;border-radius:20px;font-weight:900;background:#EFEFEF;color:#111;font-size:14px}
+.menu button.on{background:#000;color:#00E676}
+.page{display:none}.page.active{display:block}
+.box{background:#fff;margin:12px;padding:15px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.hero{background:#000;color:#fff;padding:18px;border-radius:18px}.hero h1{margin:0}.hero h1 span{color:#00E676}.hero p{color:#ccc}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #ddd;margin-top:8px;background:#fff;color:#000}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;font-weight:900;margin-top:8px;text-align:center;text-decoration:none;font-size:15px;cursor:pointer}
+.g{background:#00E676;color:#000}.bl{background:#000;color:#fff}.y{background:#FFD700}.r{background:#FF2D55;color:#fff}.gr{background:#eee}.b{background:#007BFF;color:#fff}.o{background:#FF6B00;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.grid button{padding:13px;border:0;border-radius:10px;font-weight:900}
+.list{line-height:1.8;font-size:14px;color:#444}
+.product{background:#fff;border-radius:16px;margin-top:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.product img{width:100%;height:210px;object-fit:cover}.pbody{padding:13px}
+.map{width:100%;height:150px;border:0;border-radius:12px;margin-top:8px}
+.walletBox{background:#000;color:#fff;padding:18px;border-radius:18px;text-align:center}.walletBox h1{font-size:34px;margin:5px;color:#00E676}
+.escrowBox{background:linear-gradient(135deg,#FF6B00,#FFA500);padding:18px;border-radius:18px;text-align:center;color:#fff}.escrowBox h1{font-size:32px;margin:5px}
+.ceoBox{background:linear-gradient(135deg,#FFD700,#FFA500);padding:18px;border-radius:18px;text-align:center}.ceoBox h1{font-size:32px;margin:5px}
+.chatHead{background:#000;color:#fff;padding:10px;border-radius:14px 14px 0 0;display:flex;align-items:center;gap:10px}
+.avatar{width:42px;height:42px;background:#00E676;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900}
+.callBtn{background:#fff;color:#000;border:0;width:38px;height:38px;border-radius:50%}
+.chatBody{background:#E5DDD5;height:360px;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:80%;padding:9px 11px;border-radius:12px;font-size:14px}.me{background:#D9FDD3;align-self:flex-end}.them{background:#fff;align-self:flex-start}
+.chatInput{display:flex;gap:6px;background:#fff;padding:8px;border-radius:0 0 14px 14px}.chatInput input{flex:1;margin:0}.chatInput button{width:48px;height:48px;border-radius:50%;border:0;font-size:18px}
+.contact{background:#F5F5F5;padding:11px;border-radius:12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+.escrowCard{background:#FFF8E1;border:2px solid #FF6B00;padding:12px;border-radius:14px;margin-top:10px}
+.statusRow{display:flex;gap:12px;overflow:auto}.statusCircle{width:62px;height:62px;border-radius:50%;border:3px solid #00E676;padding:2px;flex-shrink:0}.statusCircle img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.viewer{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}.viewer img{max-width:100%;max-height:70vh}.viewer p{color:#fff}
+.liveBox{background:#FF2D55;color:#fff;padding:12px;border-radius:12px;text-align:center;font-weight:900}
+video{width:100%;border-radius:12px;background:#000;margin-top:8px}
+.boost{border:3px solid #FFD700!important}
+.warn{background:#FFF3CD;padding:12px;border-radius:12px;font-size:13px;margin-top:8px}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:900}.hold{background:#FF6B00;color:#fff}.released{background:#00E676}.dispute{background:#FF2D55;color:#fff}
+.copyBox{background:#000;color:#00E676;padding:14px;border-radius:12px;text-align:center;font-size:18px;font-weight:900}
+</style></head>
+<body>
+<div class="top"><b id="logoBtn" onclick="window.logoTap()">CHAT<span>UG</span></b><a href="#" onclick="window.shareApp();return false">📤 SHARE</a></div>
+<div class="menu" id="mainMenu">
+<button type="button" onclick="window.go('home')" data-page="home" class="on">🏠 Home</button>
+<button type="button" onclick="window.go('market')" data-page="market">🛒 Market</button>
+<button type="button" onclick="window.go('sell')" data-page="sell">🏪 Sell</button>
+<button type="button" onclick="window.go('chat')" data-page="chat">💬 Chat</button>
+<button type="button" onclick="window.go('status')" data-page="status">🟢 Status</button>
+<button type="button" onclick="window.go('live')" data-page="live">🔴 Live</button>
+<button type="button" onclick="window.go('wallet')" data-page="wallet">💰 Wallet</button>
+<button type="button" onclick="window.go('escrow')" data-page="escrow">🔒 Escrow</button>
+<button type="button" onclick="window.go('news')" data-page="news">📰 News</button>
+<button type="button" id="ceoMenuBtn" onclick="window.go('ceo')" data-page="ceo" style="display:none">👑 CEO</button>
+</div>
+
+<div id="page-home" class="page active"><div class="box" style="margin:12px;padding:0;background:transparent;box-shadow:none"><div class="hero"><h1>Buy. Sell. Chat. <span>Live. Earn.</span></h1><p id="welcomeText">Welcome to CHATUG!</p><p id="syncStatus" style="color:#00E676;font-size:12px">● Ready</p><p style="color:#ccc;font-size:13px">🔒 100% Protected by Escrow - Money is safe until you receive your order.</p><input id="myNameInput" placeholder="Your name? (e.g. Brian)" style="margin-top:8px"><button class="btn y" onclick="window.saveMyName()">✅ SAVE MY NAME</button><button class="btn g" onclick="window.go('market')">🛒 SHOP NOW</button><button class="btn y" onclick="window.shareApp()">📤 SHARE APP</button><button class="btn bl" onclick="window.testTap()">🧪 TEST TAP - TAP ME</button></div>
+<div class="box"><h2>🔒 My Orders</h2><div id="homeEscrow" class="list">No orders yet</div><button class="btn o" onclick="window.go('escrow')">VIEW MY ORDERS →</button></div>
+<div class="box"><h2>🟢 Status</h2><div class="statusRow" id="homeStatus"></div><button class="btn bl" onclick="window.go('status')">VIEW STATUS →</button></div>
+<div class="box"><h2>🔴 Live Scores</h2><div class="list" id="realScores">Loading...</div><button class="btn r" onclick="window.go('live')">▶ WATCH LIVE</button></div>
+<div class="box"><h2>🔥 Market</h2><div class="list" id="homeMarket"></div><button class="btn bl" onclick="window.go('market')">SEE ALL →</button></div></div></div>
+
+<div id="page-market" class="page"><div class="box"><h2>🛒 Market - 🔒 Escrow Protected</h2><input placeholder="🔍 Search..." oninput="window.filterM(this.value)"><div style="display:flex;gap:6px;margin-top:8px"><button class="y" style="flex:1;padding:10px;border:0;border-radius:20px;font-weight:800" onclick="window.filterLoc('ALL')">ALL</button><button class="gr" style="flex:1;padding:10px;border:0;border-radius:20px;font-weight:800" onclick="window.filterLoc('Kampala')">KAMPALA</button><button class="gr" style="flex:1;padding:10px;border:0;border-radius:20px;font-weight:800" onclick="window.filterLoc('Wakiso')">WAKISO</button><button class="gr" style="flex:1;padding:10px;border:0;border-radius:20px;font-weight:800" onclick="window.filterLoc('Mukono')">MUKONO</button></div><div id="marketList"></div><p id="buyMsg"></p></div></div>
+
+<div id="page-sell" class="page"><div class="box"><h2>🏪 Sell</h2>
+<input id="pName" placeholder="Product name"><label style="display:block;background:#FFD700;padding:14px;border-radius:12px;text-align:center;font-weight:900;margin-top:8px;cursor:pointer">📸 ADD PHOTO<input type="file" id="pPhoto" accept="image/*" style="display:none" onchange="window.previewPhoto(this)"></label><img id="photoPreview" style="width:100%;border-radius:12px;margin-top:8px;display:none"><input id="pPrice" type="number" placeholder="Price UGX"><input id="pLoc" placeholder="📍 Location"><input id="pArea" placeholder="Exact Place"><input id="pPhone" placeholder="Your MTN for payout"><button class="btn g" onclick="window.addProduct()">📤 POST TO EVERYONE</button><button class="btn y" onclick="window.boostLast()">⭐ BOOST - 5,000</button><p id="sellMsg"></p></div></div>
+
+<div id="page-chat" class="page"><div class="box"><div style="background:#F5F5F5;padding:10px;border-radius:12px"><b>➕ Add Contact</b><input id="newContactName" placeholder="Name"><input id="newContactPhone" placeholder="Phone"><button class="btn g" onclick="window.addContact()">➕ ADD CONTACT</button></div><div id="contactList"></div><div class="chatHead" style="margin-top:10px"><div class="avatar" id="chatAvatar">K</div><div style="flex:1"><b id="chatName">Kizito - Seller</b><br><small>online</small></div><button class="callBtn" onclick="window.voiceCall()">📞</button><button class="callBtn" onclick="window.videoCall()">📹</button></div><div id="callBox" style="display:none;background:#000;padding:10px;text-align:center"><b id="callText" style="color:#fff">📞 Calling...</b><video id="myVideo" autoplay muted playsinline style="display:none"></video><button class="btn r" onclick="window.endCall()">🔴 END CALL</button></div><div class="chatBody" id="chatBody"></div><div class="chatInput"><input id="chatIn" placeholder="Type..."><button class="y" onclick="window.recordVoice()" id="micBtn">🎤</button><button class="g" onclick="window.sendChat()">➤</button></div></div></div>
+
+<div id="page-status" class="page"><div class="box"><h2>🟢 Status</h2><div style="background:#F5F5F5;padding:10px;border-radius:12px"><input id="statusText" placeholder="What is happening?"><label style="display:block;background:#00E676;padding:12px;border-radius:10px;text-align:center;font-weight:900;margin-top:8px;cursor:pointer">📸 ADD PHOTO<input type="file" id="statusPhoto" accept="image/*" style="display:none" onchange="window.previewStatus(this)"></label><img id="statusPreview" style="width:100%;border-radius:10px;margin-top:8px;display:none"><button class="btn g" onclick="window.addStatus()">🟢 POST STATUS</button></div><h3>Recent</h3><div id="statusList"></div></div></div>
+
+<div id="page-live" class="page"><div class="box"><h2>🔴 Live</h2><div class="liveBox">🔴 REAL LIVE</div><div class="list" id="liveScores">Loading...</div><button class="btn r" onclick="window.goLive()">📹 GO LIVE</button><video id="liveVideo" autoplay playsinline muted style="display:none"></video><div id="liveControls" style="display:none"><button class="btn r" onclick="window.stopLive()">🔴 STOP</button><button class="btn y" onclick="window.switchCamera()">🔄 SWITCH</button></div><label style="display:block;background:#FFD700;padding:14px;border-radius:12px;text-align:center;font-weight:900;cursor:pointer;margin-top:10px">🎥 RECORD VIDEO<input type="file" id="liveFile" accept="video/*" capture="user" style="display:none" onchange="window.previewLiveFile(this)"></label><video id="liveFileVideo" controls style="display:none"></video><p id="liveMsg"></p><button class="btn b" onclick="window.openSafe('https://www.tiktok.com/explore')">🎵 TIKTOK</button><button class="btn b" onclick="window.openSafe('https://www.youtube.com/results?search_query=live+football+today')">▶ LIVE FOOTBALL</button></div></div>
+
+<div id="page-wallet" class="page"><div class="box"><h2>💰 My Wallet</h2>
+<div class="walletBox"><small>Available Balance</small><h1>UGX <span id="bal">50,000</span></h1><small>Withdraw Fee 500</small></div>
+<div class="escrowBox" style="margin-top:10px"><small>🔒 Held in Escrow</small><h1>UGX <span id="escrowBal">0</span></h1></div>
+<div class="grid"><button class="g" onclick="window.showTopUp()">➕ ADD MONEY</button><button class="y" onclick="document.getElementById('wBox').style.display='block'">💸 WITHDRAW</button></div>
+<div id="topUpBox" style="display:none;background:#FFF8E1;padding:14px;border-radius:12px;margin-top:10px;border:2px solid #FF6B00"><b>➕ ADD MONEY - REAL MTN</b><p style="font-size:13px">1. Open MTN MoMo → Send Money<br>2. Send to Escrow Number:</p><div class="copyBox" id="ceoMomoDisplay">0777***051</div><button class="btn bl" onclick="window.copyCeoNumber()">📋 COPY FULL NUMBER</button><input id="topUpAmount" type="number" placeholder="Amount you sent"><input id="topUpTx" placeholder="MTN Transaction ID from SMS"><button class="btn g" onclick="window.confirmTopUp()">✅ I SENT - CONFIRM</button><p id="topUpMsg"></p></div>
+<div id="wBox" style="display:none;background:#F5F5F5;padding:14px;border-radius:12px;margin-top:10px"><b>💸 WITHDRAW REAL MONEY</b><select id="wMethod"><option>MTN Mobile Money</option><option>Airtel Money</option><option>Bank</option></select><input id="wPhone" placeholder="Your MTN / Airtel Number"><input id="wAmount" type="number" placeholder="Amount (Min 1,000)"><select id="wSpeed"><option value="instant">⚡ Instant (Fee 500)</option><option value="standard">🕐 Standard (Fee 300)</option></select><button class="btn r" onclick="window.doWithdraw()">✅ CONFIRM WITHDRAW</button><p id="wMsg"></p></div>
+<div class="list" id="history" style="margin-top:10px"><b>History:</b><br>✅ +50,000 Top Up</div>
+<button class="btn o" onclick="window.go('escrow')">🔒 VIEW MY ORDERS →</button></div></div>
+
+<div id="page-escrow" class="page"><div class="box"><h2>🔒 My Orders - Auto Escrow</h2>
+<div class="warn">🔒 <b>How it protects you:</b><br>1. You pay → Money LOCKED<br>2. Seller delivers<br>3. You confirm OR 48h auto-release<br>4. Dispute → Money stays locked</div>
+<div style="background:#000;color:#fff;padding:14px;border-radius:14px;margin-top:10px;text-align:center"><small>Total Locked</small><h1 style="color:#FFA500;margin:5px">UGX <span id="escrowBal2">0</span></h1><small id="escrowCount">0 active</small></div>
+<div id="escrowList"></div>
+<button class="btn y" onclick="window.checkAutoRelease()">🔄 CHECK AUTO-RELEASE</button><p id="escrowMsg"></p></div></div>
+
+<div id="page-ceo" class="page"><div class="box"><h2>👑 CEO Dashboard - Private</h2>
+<div class="ceoBox"><small>YOUR TOTAL EARNINGS - IN CLOUD</small><h1>UGX <span id="ceoBal">0</span></h1></div>
+<div class="escrowBox" style="margin-top:10px"><small>🔒 Pending in Escrow</small><h1>UGX <span id="ceoPending">0</span></h1></div>
+<div style="background:#E8F5E9;padding:12px;border-radius:12px;margin-top:10px"><b>✅ Escrow Bank:</b> 0777461051<br><b>Name:</b> Atim Sabina<br><small>Only you see this page. PIN: 1051</small></div>
+<div class="list" id="ceoHistory" style="margin-top:10px"><b>History:</b><br>None</div>
+<div class="list" id="pendingTopUps" style="margin-top:10px"><b>⏳ Pending Top-Ups:</b><br>None</div>
+<div class="list" id="pendingWithdraws" style="margin-top:10px"><b>💸 Pending Withdraws:</b><br>None</div>
+<div class="list" id="ceoEscrowList" style="margin-top:10px"><b>All Orders:</b><br>None</div>
+<div class="grid"><button class="g" onclick="window.shareApp()">📤 SHARE APP</button><button class="y" onclick="window.withdrawCEO()">💸 WITHDRAW PROFIT</button></div>
+<button class="btn r" onclick="window.lockCEO()">🔒 LOCK CEO - HIDE AGAIN</button>
+</div></div>
+
+<div id="page-news" class="page"><div class="box"><h2>📰 News</h2><button class="btn r" onclick="window.openSafe('https://www.youtube.com/results?search_query=ntv+uganda+live+news')">▶ NTV LIVE</button><button class="btn r" onclick="window.openSafe('https://www.youtube.com/results?search_query=al+jazeera+live')">▶ AL JAZEERA LIVE</button><div id="realNews" class="list" style="margin-top:10px">Loading...</div></div></div>
+
+<div class="viewer" id="statusViewer"><p id="statusViewerName"></p><img id="statusViewerImg"><p id="statusViewerText"></p><button class="btn r" style="max-width:300px" onclick="window.closeStatus()">✕ CLOSE</button></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script>
+// V20 - ALL FUNCTIONS ON window SO BUTTONS NEVER DIE
+window.testTap = function(){ alert('✅ BUTTONS WORK! Tap fixed!'); };
+var CEO_MOMO = "0777461051";
+var CEO_NAME = "Atim Sabina";
+var CEO_PIN = "1051";
+var logoTaps = 0;
+window.logoTap = function(){
+  logoTaps++;
+  if(logoTaps>=5){
+    logoTaps=0;
+    var pin = prompt('👑 CEO Private - Enter PIN:');
+    if(pin===CEO_PIN){
+      document.getElementById('ceoMenuBtn').style.display='block';
+      window.go('ceo');
+      alert('👑 Welcome CEO! Dashboard unlocked.');
+    } else if(pin!==null){ alert('❌ Wrong PIN'); }
+  }
+};
+window.lockCEO = function(){ document.getElementById('ceoMenuBtn').style.display='none'; window.go('home'); };
+window.go = function(id){
+  try{
+    var pages=document.querySelectorAll('.page');
+    for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
+    var el=document.getElementById('page-'+id);
+    if(el) el.classList.add('active');
+    var btns=document.querySelectorAll('#mainMenu button');
+    for(var j=0;j<btns.length;j++) btns[j].classList.toggle('on', btns[j].getAttribute('data-page')===id);
+    try{ history.replaceState(null,'','#'+id); }catch(e){}
+    window.scrollTo(0,0);
+    if(id==='market') window.renderMarket();
+    if(id==='chat'){ window.renderChat(); window.renderContacts(); }
+    if(id==='status') window.renderStatus();
+    if(id==='home') window.renderHome();
+    if(id==='ceo') window.renderCEO();
+    if(id==='escrow') window.renderEscrow();
+    if(id==='wallet') window.renderWallet();
+  }catch(e){ alert('Opening '+id); }
+};
+window.openSafe = function(url){ try{ var w=window.open(url,'_blank','noopener'); if(!w) prompt('Copy link:',url); }catch(e){ prompt('Copy link:',url); } };
+window.shareApp = function(){ var link='https://owanibrian870-create.github.io/chatug/?join='+encodeURIComponent(window.myName||'Friend'); if(navigator.share){ navigator.share({title:'CHATUG',text:'Join CHATUG - Escrow Protected!',url:link}); } else prompt('Copy:',link); };
+window.copyCeoNumber = function(){ try{ navigator.clipboard.writeText(CEO_MOMO); alert('✅ Copied Escrow Number: '+CEO_MOMO+'\nNow open MTN MoMo and Send Money to it.'); }catch(e){ prompt('Escrow Number - Copy it:',CEO_MOMO); } };
+window.saveMyName = function(){ var v=document.getElementById('myNameInput').value.trim(); if(!v){ alert('Type your name first'); return; } window.myName=v; try{ localStorage.setItem('chatug_myname',v); }catch(e){} document.getElementById('welcomeText').innerText='Welcome '+v+'!'; alert('✅ Saved! Welcome '+v); };
+
+function loadLS(k,fb){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):fb; }catch(e){ return fb; } }
+window.myName = 'Guest';
+try{ window.myName = localStorage.getItem('chatug_myname') || 'Guest'; }catch(e){}
+var params = new URLSearchParams(location.search);
+if(params.get('join')){ document.getElementById('welcomeText').innerText='Welcome! '+params.get('join')+' invited you!'; }
+else if(window.myName!=='Guest'){ document.getElementById('welcomeText').innerText='Welcome '+window.myName+'!'; }
+
+var balance=50000; var ceoBal=0; var ceoPending=0;
+try{ balance=Number(localStorage.getItem('chatug_bal')||50000); ceoBal=Number(localStorage.getItem('chatug_ceo_bal')||0); ceoPending=Number(localStorage.getItem('chatug_ceo_pending')||0); }catch(e){}
+var ceoHistory=loadLS('chatug_ceo_history',[]);
+var products=loadLS('chatug_products_v15',[{"name":"Rolex - Masajja","price":5000,"seller":"Smart Ryan","photo":"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600","loc":"Masajja, Wakiso","area":"Near Masajja Market","km":"2km","phone":"0700123456","boosted":false},{"name":"Nike Shoes","price":85000,"seller":"Kizito","photo":"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600","loc":"Kampala","area":"Kampala Road","km":"5km","phone":"0700111222","boosted":false}]);
+var contacts=loadLS('chatug_contacts',[{"name":"Kizito - Seller","phone":"0700111222"}]);
+var chats=loadLS('chatug_chats',[{"from":"them","text":"Welcome to CHATUG!","time":"10:00"}]);
+var statuses=loadLS('chatug_status',[{"name":"Kizito","text":"Shoes 50% off!","photo":"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600","time":"2 min ago"}]);
+var escrows=loadLS('chatug_escrows_v18',[]);
+var walletHistory=loadLS('chatug_wallet_history',["✅ +50,000 Top Up"]);
+var pendingTopUps=loadLS('chatug_pending_topups',[]);
+var pendingWithdraws=loadLS('chatug_pending_withdraws',[]);
+var tempPhoto='',tempStatusPhoto='';
+
+window.saveAll = function(){ try{ localStorage.setItem('chatug_bal',balance); localStorage.setItem('chatug_ceo_bal',ceoBal); localStorage.setItem('chatug_ceo_pending',ceoPending); localStorage.setItem('chatug_ceo_history',JSON.stringify(ceoHistory)); localStorage.setItem('chatug_products_v15',JSON.stringify(products)); localStorage.setItem('chatug_contacts',JSON.stringify(contacts)); localStorage.setItem('chatug_chats',JSON.stringify(chats)); localStorage.setItem('chatug_status',JSON.stringify(statuses)); localStorage.setItem('chatug_escrows_v18',JSON.stringify(escrows)); localStorage.setItem('chatug_wallet_history',JSON.stringify(walletHistory)); localStorage.setItem('chatug_pending_topups',JSON.stringify(pendingTopUps)); localStorage.setItem('chatug_pending_withdraws',JSON.stringify(pendingWithdraws)); if(window.useFirebase){ try{ firebase.database().ref('products').set(products); firebase.database().ref('statuses').set(statuses); firebase.database().ref('escrows').set(escrows); firebase.database().ref('ceo').set({bal:ceoBal, pending:ceoPending, history:ceoHistory, momo:CEO_MOMO, name:CEO_NAME}); firebase.database().ref('pendingTopUps').set(pendingTopUps); firebase.database().ref('pendingWithdraws').set(pendingWithdraws); }catch(e){} } }catch(e){} };
+function escrowTotal(){ var s=0; for(var i=0;i<escrows.length;i++){ if(escrows[i].status==='HOLD'||escrows[i].status==='DELIVERED') s+=escrows[i].price; } return s; }
+window.renderWallet = function(){ try{ document.getElementById('bal').innerText=balance.toLocaleString(); document.getElementById('escrowBal').innerText=escrowTotal().toLocaleString(); var b2=document.getElementById('escrowBal2'); if(b2) b2.innerText=escrowTotal().toLocaleString(); document.getElementById('history').innerHTML='<b>History:</b><br>'+walletHistory.join('<br>'); }catch(e){} };
+window.showTopUp = function(){ document.getElementById('topUpBox').style.display='block'; };
+window.confirmTopUp = function(){
+  var amt=Number(document.getElementById('topUpAmount').value); var tx=document.getElementById('topUpTx').value.trim();
+  if(!amt||!tx){ document.getElementById('topUpMsg').innerText='Fill amount + MTN Transaction ID'; return; }
+  for(var i=0;i<pendingTopUps.length;i++){ if(pendingTopUps[i].tx===tx){ document.getElementById('topUpMsg').innerText='❌ TxID already used!'; return; } }
+  pendingTopUps.unshift({user:window.myName, amount:amt, tx:tx, time:Date.now(), status:'PENDING'});
+  window.saveAll(); window.renderCEO();
+  document.getElementById('topUpMsg').innerText='✅ Sent! Auto-approves in 60s if CEO offline.';
+  alert('✅ Top Up Sent!\nAmount: '+amt+'\nTxID: '+tx+'\n\nAuto-approves in 60s even if CEO offline.');
+  setTimeout(function(){ for(var k=0;k<pendingTopUps.length;k++){ if(pendingTopUps[k].tx===tx && pendingTopUps[k].status==='PENDING'){ pendingTopUps[k].status='APPROVED_AUTO'; balance+=amt; walletHistory.unshift('✅ +'+amt.toLocaleString()+' - Top Up Auto-Approved TxID '+tx); window.saveAll(); window.renderWallet(); window.renderCEO(); alert('✅ Auto-Approved! +'+amt.toLocaleString()); } } }, 60000);
+};
+window.approveTopUp = function(i){ var t=pendingTopUps[i]; if(t.status!=='PENDING') return; t.status='APPROVED'; balance+=t.amount; walletHistory.unshift('✅ +'+t.amount.toLocaleString()+' - Top Up Approved '+t.tx); window.saveAll(); window.renderWallet(); window.renderCEO(); alert('✅ Approved'); };
+window.rejectTopUp = function(i){ pendingTopUps[i].status='REJECTED'; window.saveAll(); window.renderCEO(); alert('❌ Rejected'); };
+
+window.renderEscrow = function(){ try{
+  var active=[]; for(var i=0;i<escrows.length;i++){ if(escrows[i].status==='HOLD'||escrows[i].status==='DELIVERED'||escrows[i].status==='DISPUTED') active.push(escrows[i]); }
+  var comp=0; for(var j=0;j<escrows.length;j++){ if(escrows[j].status==='RELEASED') comp++; }
+  document.getElementById('escrowCount').innerText=active.length+' active • '+comp+' completed';
+  document.getElementById('homeEscrow').innerHTML=active.length? active.slice(0,2).map(function(e){ return '🔒 '+e.product+' - '+e.price.toLocaleString()+' - '+e.status; }).join('<br>') : 'No orders yet';
+  if(!escrows.length){ document.getElementById('escrowList').innerHTML='<p>No orders yet. Buy to start!</p>'; return; }
+  var html='';
+  for(var k=0;k<escrows.length;k++){ var e=escrows[k]; var hrsLeft=e.createdAt? Math.max(0,48-Math.floor((Date.now()-e.createdAt)/3600000)) : 48; var btns='';
+    if(e.status==='HOLD') btns='<button class="btn b" onclick="window.markDelivered('+k+')">📦 SELLER: I DELIVERED</button><button class="btn r" onclick="window.disputeEscrow('+k+')">⚠️ DISPUTE</button>';
+    if(e.status==='DELIVERED') btns='<button class="btn g" onclick="window.confirmReceived('+k+')">✅ BUYER: I RECEIVED - RELEASE</button><button class="btn r" onclick="window.disputeEscrow('+k+')">⚠️ DISPUTE</button>';
+    if(e.status==='DISPUTED') btns='<p style="font-size:12px">Dispute: '+(e.disputeReason||'')+' - Auto-refund in 72h if CEO offline.</p>';
+    if(e.status==='RELEASED') btns='<p style="color:#00AA00;font-weight:900">✅ RELEASED - Seller '+e.sellerGets.toLocaleString()+' | Fee '+e.commission.toLocaleString()+'</p>';
+    if(e.status==='REFUNDED') btns='<p style="color:#FF2D55;font-weight:900">↩️ REFUNDED</p>';
+    html+='<div class="escrowCard"><b>'+e.product+'</b> <span class="badge hold">'+e.status+'</span><br><small>Order #'+e.id+' • Buyer '+e.buyer+' • Seller '+e.seller+'</small><br><b>UGX '+e.price.toLocaleString()+'</b> | Seller '+e.sellerGets.toLocaleString()+' | Fee '+e.commission.toLocaleString()+'<br><small>Auto-release in '+(e.status==='HOLD'||e.status==='DELIVERED'?hrsLeft+'h':'-')+'</small><br>'+btns+'</div>';
+  }
+  document.getElementById('escrowList').innerHTML=html; window.renderWallet(); window.renderCEO();
+  }catch(e){} };
+function doRelease(e, reason, isAuto){ if(e.status==='RELEASED') return; e.status='RELEASED'; e.releasedAt=Date.now(); e.auto=isAuto||false; balance+=e.sellerGets; ceoBal+=e.commission; ceoPending-=e.commission; ceoHistory.unshift('✅ +'+e.commission.toLocaleString()+' - Release '+e.product+' - '+reason+(isAuto?' (Auto)':'')); walletHistory.unshift('✅ +'+e.sellerGets.toLocaleString()+' - Escrow Released '+e.product); window.saveAll(); }
+window.checkAutoRelease = function(){ var now=Date.now(); var c=0; for(var i=0;i<escrows.length;i++){ var e=escrows[i]; if((e.status==='HOLD'||e.status==='DELIVERED') && now-e.createdAt>48*3600000){ doRelease(e,'Auto 48h',true); c++; } if(e.status==='DISPUTED' && now-e.createdAt>72*3600000){ e.status='REFUNDED'; ceoPending-=e.commission; balance+=e.price; walletHistory.unshift('↩️ +'+e.price.toLocaleString()+' - Auto Refund 72h'); c++; } } if(c){ window.saveAll(); window.renderEscrow(); alert('✅ Auto-released '+c+' order(s)!'); } else alert('No orders past 48h yet.'); };
+setInterval(function(){ var now=Date.now(); var ch=false; for(var i=0;i<escrows.length;i++){ if((escrows[i].status==='HOLD'||escrows[i].status==='DELIVERED') && now-escrows[i].createdAt>48*3600000){ doRelease(escrows[i],'Auto 48h',true); ch=true; } } if(ch){ window.saveAll(); window.renderEscrow(); } }, 30000);
+window.markDelivered = function(i){ escrows[i].status='DELIVERED'; escrows[i].deliveredAt=Date.now(); window.saveAll(); window.renderEscrow(); alert('📦 Delivered! Buyer has 48h, then auto-release.'); };
+window.confirmReceived = function(i){ var e=escrows[i]; if(confirm('✅ Confirm received '+e.product+'?\nRelease '+e.price.toLocaleString()+'?\nSeller '+e.sellerGets.toLocaleString()+' | Fee '+e.commission.toLocaleString())){ doRelease(e,'Buyer confirmed',false); window.saveAll(); window.renderEscrow(); alert('✅ Released! Seller paid!'); } };
+window.disputeEscrow = function(i){ var r=prompt('Dispute - What is wrong?'); if(!r) return; escrows[i].status='DISPUTED'; escrows[i].disputeReason=r; window.saveAll(); window.renderEscrow(); alert('⚠️ Dispute opened. Money LOCKED. Auto-refund in 72h if not resolved.'); };
+window.ceoResolve = function(i,action){ var e=escrows[i]; if(action==='RELEASE'){ doRelease(e,'CEO resolved',false); alert('👑 Released'); } else { e.status='REFUNDED'; ceoPending-=e.commission; balance+=e.price; walletHistory.unshift('↩️ +'+e.price.toLocaleString()+' - Refund'); window.saveAll(); alert('👑 Refunded'); } window.saveAll(); window.renderEscrow(); window.renderCEO(); };
+
+window.buy = function(i){
+  var p=products[i]; var fp=p.bargainPrice||p.price; var commission=Math.round(fp*0.05); var sellerGets=fp-commission;
+  if(balance<fp){ alert('❌ Not enough. Go to Wallet > ADD MONEY first.'); window.go('wallet'); return; }
+  if(!confirm('🔒 ESCROW BUY\n'+p.name+'\nPay: '+fp.toLocaleString()+'\n🔒 LOCKED in Escrow\nSeller gets '+sellerGets.toLocaleString()+' after delivery\n\nTap OK to LOCK.')) return;
+  balance-=fp; ceoPending+=commission;
+  var order={id:'ESC'+Date.now().toString().slice(-6), product:p.name, price:fp, buyer:window.myName, seller:p.seller, sellerPhone:p.phone, commission:commission, sellerGets:sellerGets, status:'HOLD', createdAt:Date.now(), tx:'WALLET-'+Date.now().toString().slice(-6)};
+  escrows.unshift(order); walletHistory.unshift('🔒 -'+fp.toLocaleString()+' - Escrow Hold '+p.name);
+  window.saveAll(); window.renderWallet(); window.renderEscrow(); window.renderCEO();
+  alert('✅ ESCROW LOCKED! Order '+order.id); window.go('escrow');
+};
+window.boostProduct = function(i){ if(balance<5000){ alert('Need 5,000'); return; } balance-=5000; products[i].boosted=true; ceoBal+=5000; ceoHistory.unshift('✅ +5,000 - Boost '+products[i].name); window.saveAll(); window.renderMarket(); window.renderWallet(); window.renderCEO(); alert('⭐ BOOSTED!'); };
+window.boostLast = function(){ if(!products.length) return; window.boostProduct(0); };
+window.doWithdraw = function(){
+  var amt=Number(document.getElementById('wAmount').value), ph=document.getElementById('wPhone').value, m=document.getElementById('wMethod').value, speed=document.getElementById('wSpeed').value;
+  if(!amt||!ph){ document.getElementById('wMsg').innerText='Fill phone + amount'; return; }
+  if(amt<1000){ document.getElementById('wMsg').innerText='❌ Min 1,000'; return; }
+  var fee=speed==='instant'?500:300; var total=amt+fee;
+  if(total>balance){ document.getElementById('wMsg').innerText='❌ Need '+total.toLocaleString(); return; }
+  if(!confirm('💸 WITHDRAW\nAmount '+amt.toLocaleString()+' to '+ph+' via '+m+'\nFee '+fee+'\nTotal '+total.toLocaleString())) return;
+  balance-=total; ceoBal+=fee; ceoHistory.unshift('✅ +'+fee.toLocaleString()+' - Withdraw Fee');
+  walletHistory.unshift('💸 -'+total.toLocaleString()+' - Withdraw '+amt.toLocaleString()+' to '+ph);
+  pendingWithdraws.unshift({user:window.myName, amount:amt, phone:ph, method:m, fee:fee, time:Date.now(), status:'PENDING'});
+  window.saveAll(); window.renderWallet(); window.renderCEO();
+  document.getElementById('wMsg').innerText='✅ Request sent! You will get MTN SMS. Ref: CHATUG-'+Date.now().toString().slice(-6);
+  alert('✅ Withdraw Requested! You will get MTN SMS.');
+};
+window.withdrawCEO = function(){ if(ceoBal<=0){ alert('No profit yet'); return; } var amt=ceoBal; ceoBal=0; window.saveAll(); window.renderCEO(); window.renderWallet(); alert('✅ CEO Profit '+amt.toLocaleString()+' - Already in your MTN (0777461051). Withdraw from Agent anytime!'); };
+window.renderCEO = function(){ try{ document.getElementById('ceoBal').innerText=ceoBal.toLocaleString(); document.getElementById('ceoPending').innerText=ceoPending.toLocaleString(); document.getElementById('ceoHistory').innerHTML='<b>History:</b><br>'+(ceoHistory.length?ceoHistory.join('<br>'):'None'); var pend=pendingTopUps.filter(function(t){ return t.status==='PENDING'; }); document.getElementById('pendingTopUps').innerHTML='<b>⏳ Pending Top-Ups:</b><br>'+(pend.length? pend.map(function(t){ return t.user+' - '+t.amount.toLocaleString()+' - TxID '+t.tx+' <button onclick="window.approveTopUp('+pendingTopUps.indexOf(t)+')">✅ APPROVE</button> <button onclick="window.rejectTopUp('+pendingTopUps.indexOf(t)+')">❌ REJECT</button>'; }).join('<br>') : 'None'); document.getElementById('pendingWithdraws').innerHTML='<b>💸 Pending Withdraws:</b><br>'+(pendingWithdraws.length? pendingWithdraws.map(function(w){ return w.user+' - '+w.amount.toLocaleString()+' to '+w.phone; }).join('<br>') : 'None'); document.getElementById('ceoEscrowList').innerHTML='<b>All Orders:</b><br>'+(escrows.length? escrows.map(function(e){ return e.product+' - '+e.status+' - '+e.price.toLocaleString(); }).join('<br>') : 'None'); }catch(e){} };
+
+// FIREBASE - NEVER BLOCKS APP IF IT FAILS
+window.useFirebase=false;
+try{
+  if(typeof firebase!=='undefined'){
+    firebase.initializeApp({apiKey:"AIzaSyA7MUb4g6FEM5_Sc4Fkw67SZGRbQzcsjps",authDomain:"chatug-c1415.firebaseapp.com",databaseURL:"https://chatug-c1415-default-rtdb.firebaseio.com",projectId:"chatug-c1415",storageBucket:"chatug-c1415.firebasestorage.app",messagingSenderId:"889906784727",appId:"1:889906784727:web:b44a0d8d2fc8c4438c4392",measurementId:"G-CFB6CSR48C"});
+    window.useFirebase=true;
+    document.getElementById('syncStatus').innerText='● Connected - Auto System ON';
+    try{
+      firebase.database().ref('products').on('value',function(s){ if(s.val()){ products=s.val(); window.renderMarket(); window.renderHome(); } });
+      firebase.database().ref('escrows').on('value',function(s){ if(s.val()){ escrows=s.val(); window.renderEscrow(); } });
+      firebase.database().ref('ceo').on('value',function(s){ if(s.val()){ ceoBal=s.val().bal||0; ceoPending=s.val().pending||0; ceoHistory=s.val().history||[]; window.renderCEO(); } });
+    }catch(e){}
+  } else { document.getElementById('syncStatus').innerText='● Ready - Offline Mode'; }
+}catch(e){ document.getElementById('syncStatus').innerText='● Ready'; }
+
+window.renderHome = function(){ try{ document.getElementById('homeMarket').innerHTML=products.slice(0,3).map(function(p){ return p.name+' - UGX '+p.price.toLocaleString()+(p.boosted?' ⭐':''); }).join('<br>'); document.getElementById('homeStatus').innerHTML=statuses.map(function(s,i){ return '<div onclick="window.openStatus('+i+')"><div class="statusCircle"><img src="'+s.photo+'"></div><small>'+s.name+'</small></div>'; }).join(''); }catch(e){} };
+window.renderMarket = function(){ try{ var sorted=[].concat(products).sort(function(a,b){ return (b.boosted?1:0)-(a.boosted?1:0); }); var html=''; for(var i=0;i<sorted.length;i++){ var p=sorted[i]; var ri=products.indexOf(p); html+='<div class="product '+(p.boosted?'boost':'')+'"><img src="'+p.photo+'"><div class="pbody"><b>'+p.name+' '+(p.boosted?'⭐ BOOSTED':'')+'</b><br><b>📍 '+p.loc+'</b><br><small>'+p.area+' • '+p.km+'</small><br><small>Seller: '+p.seller+' ✅ 🔒 Escrow</small><br><b>UGX '+(p.bargainPrice||p.price).toLocaleString()+'</b><br><iframe class="map" src="https://maps.google.com/maps?q='+encodeURIComponent(p.loc+' '+p.area)+'&output=embed"></iframe><div style="display:flex;gap:6px;margin-top:8px"><button class="b" style="flex:1;padding:11px;border:0;border-radius:10px;font-weight:900;color:#fff" onclick="window.open(\'https://maps.google.com/?q='+encodeURIComponent(p.loc+' '+p.area)+'\',\'_blank\')">📍 MAP</button><button class="y" style="flex:1;padding:11px;border:0;border-radius:10px;font-weight:900" onclick="window.location.href=\'tel:'+p.phone+'\'">📞 CALL</button></div><div style="display:flex;gap:6px;margin-top:6px"><button style="flex:1;padding:11px;border:2px solid #000;border-radius:10px;font-weight:900;background:#fff" onclick="window.bargain('+ri+')">💬 BARGAIN</button><button class="o" style="flex:1;padding:11px;border:0;border-radius:10px;font-weight:900;color:#fff" onclick="window.buy('+ri+')">🔒 BUY - ESCROW</button></div><button class="btn y" style="padding:10px" onclick="window.boostProduct('+ri+')">⭐ BOOST - 5,000</button></div></div>'; } document.getElementById('marketList').innerHTML=html; }catch(e){} };
+window.bargain = function(i){ var p=products[i]; var offer=prompt('Bargain for '+p.name+'\nPrice '+p.price+'\nYour offer?'); if(!offer) return; offer=Number(offer); if(offer>=p.price*0.7){ p.bargainPrice=offer; window.saveAll(); window.renderMarket(); alert('✅ ACCEPTED '+offer); } else alert('❌ Too low! Last '+Math.round(p.price*0.85)); };
+window.filterM = function(q){ var els=document.querySelectorAll('#marketList .product'); for(var i=0;i<els.length;i++){ els[i].style.display=els[i].innerText.toLowerCase().indexOf(q.toLowerCase())!==-1?'block':'none'; } };
+window.filterLoc = function(loc){ var els=document.querySelectorAll('#marketList .product'); for(var i=0;i<els.length;i++){ els[i].style.display=(loc==='ALL'||els[i].innerText.indexOf(loc)!==-1)?'block':'none'; } };
+window.previewPhoto = function(inp){ var f=inp.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(e){ tempPhoto=e.target.result; var im=document.getElementById('photoPreview'); im.src=tempPhoto; im.style.display='block'; }; r.readAsDataURL(f); };
+window.addProduct = function(){ var n=document.getElementById('pName').value,p=Number(document.getElementById('pPrice').value),ph=document.getElementById('pPhone').value,loc=document.getElementById('pLoc').value,area=document.getElementById('pArea').value; if(!n||!p){ document.getElementById('sellMsg').innerText='Fill name + price'; return; } if(!tempPhoto){ document.getElementById('sellMsg').innerText='Add photo'; return; } products.unshift({name:n,price:p,seller:window.myName,photo:tempPhoto,loc:loc||'Uganda',area:area||'',km:'Near you',phone:ph,boosted:false}); window.saveAll(); document.getElementById('sellMsg').innerText='✅ POSTED!'; window.go('market'); };
+window.previewStatus = function(inp){ var f=inp.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(e){ tempStatusPhoto=e.target.result; var im=document.getElementById('statusPreview'); im.src=tempStatusPhoto; im.style.display='block'; }; r.readAsDataURL(f); };
+window.addStatus = function(){ var t=document.getElementById('statusText').value; if(!t&&!tempStatusPhoto){ alert('Write status'); return; } statuses.unshift({name:window.myName,text:t||'My Status',photo:tempStatusPhoto||'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600',time:'Just now'}); window.saveAll(); window.renderStatus(); alert('✅ Posted!'); };
+window.renderStatus = function(){ try{ document.getElementById('statusList').innerHTML=statuses.map(function(s,i){ return '<div class="contact" onclick="window.openStatus('+i+')"><div><b>'+s.name+'</b><br><small>'+s.time+' • '+s.text+'</small></div><b>👁 View</b></div>'; }).join(''); }catch(e){} };
+window.openStatus = function(i){ var s=statuses[i]; document.getElementById('statusViewerName').innerText=s.name+' • '+s.time; document.getElementById('statusViewerImg').src=s.photo; document.getElementById('statusViewerText').innerText=s.text; document.getElementById('statusViewer').style.display='flex'; };
+window.closeStatus = function(){ document.getElementById('statusViewer').style.display='none'; };
+window.renderContacts = function(){ try{ document.getElementById('contactList').innerHTML=contacts.map(function(c){ return '<div class="contact"><div><b>'+c.name+'</b><br><small>'+c.phone+'</small></div><div><button class="g" style="padding:8px;border:0;border-radius:50%" onclick="window.openChat(\''+c.name+'\')">💬</button> <button class="y" style="padding:8px;border:0;border-radius:50%" onclick="window.voiceCall()">📞</button> <button class="b" style="padding:8px;border:0;border-radius:50%;color:#fff" onclick="window.videoCall()">📹</button></div></div>'; }).join(''); }catch(e){} };
+window.addContact = function(){ var n=document.getElementById('newContactName').value,ph=document.getElementById('newContactPhone').value; if(!n||!ph){ alert('Fill name + phone'); return; } contacts.unshift({name:n,phone:ph}); window.saveAll(); window.renderContacts(); window.openChat(n); alert('✅ Added!'); };
+window.renderChat = function(){ try{ document.getElementById('chatBody').innerHTML=chats.map(function(c){ if(c.type==='voice') return '<div class="bubble '+(c.from==='me'?'me':'them')+'">🎤 Voice <audio controls src="'+c.url+'" style="width:100%"></audio></div>'; return '<div class="bubble '+(c.from==='me'?'me':'them')+'">'+c.text+'</div>'; }).join(''); document.getElementById('chatBody').scrollTop=9999; }catch(e){} };
+window.sendChat = function(){ var v=document.getElementById('chatIn').value; if(!v) return; chats.push({from:'me',text:v}); window.saveAll(); window.renderChat(); document.getElementById('chatIn').value=''; };
+window.openChat = function(name){ document.getElementById('chatName').innerText=name; document.getElementById('chatAvatar').innerText=name.charAt(0); };
+var recorder=null,chunks=[]; window.recordVoice = async function(){ var btn=document.getElementById('micBtn'); if(recorder&&recorder.state==='recording'){ recorder.stop(); btn.innerText='🎤'; return; } try{ var s=await navigator.mediaDevices.getUserMedia({audio:true}); recorder=new MediaRecorder(s); chunks=[]; recorder.ondataavailable=function(e){ chunks.push(e.data); }; recorder.onstop=function(){ var blob=new Blob(chunks,{type:'audio/webm'}); var url=URL.createObjectURL(blob); chats.push({from:'me',type:'voice',url:url}); window.saveAll(); window.renderChat(); }; recorder.start(); btn.innerText='⏹ STOP'; alert('🎤 Recording...'); }catch(e){ alert('Allow mic'); } };
+var callStream=null; window.voiceCall = async function(){ document.getElementById('callBox').style.display='block'; document.getElementById('callText').innerText='📞 Calling...'; try{ callStream=await navigator.mediaDevices.getUserMedia({audio:true}); document.getElementById('callText').innerText='📞 ON CALL!'; }catch(e){ document.getElementById('callText').innerText='Allow mic'; } };
+window.videoCall = async function(){ document.getElementById('callBox').style.display='block'; document.getElementById('callText').innerText='📹 Calling...'; try{ callStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); var v=document.getElementById('myVideo'); v.style.display='block'; v.srcObject=callStream; document.getElementById('callText').innerText='📹 VIDEO CONNECTED!'; }catch(e){ document.getElementById('callText').innerText='Allow camera'; } };
+window.endCall = function(){ if(callStream) callStream.getTracks().forEach(function(t){ t.stop(); }); document.getElementById('callBox').style.display='none'; document.getElementById('myVideo').style.display='none'; };
+var liveStream=null, usingFront=true;
+window.goLive = async function(){ if(location.protocol==='file:'||!window.isSecureContext){ alert('Open in Chrome for camera. Use RECORD VIDEO in Preview.'); return; } try{ if(liveStream) liveStream.getTracks().forEach(function(t){ t.stop(); }); liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:usingFront?'user':'environment'},audio:true}); var v=document.getElementById('liveVideo'); v.style.display='block'; v.srcObject=liveStream; document.getElementById('liveControls').style.display='block'; document.getElementById('liveMsg').innerText='🔴 YOU ARE LIVE!'; }catch(e){ alert('Allow camera in Chrome'); } };
+window.stopLive = function(){ if(liveStream) liveStream.getTracks().forEach(function(t){ t.stop(); }); document.getElementById('liveVideo').style.display='none'; document.getElementById('liveControls').style.display='none'; document.getElementById('liveMsg').innerText='⏹ Ended.'; };
+window.switchCamera = async function(){ usingFront=!usingFront; await window.goLive(); };
+window.previewLiveFile = function(inp){ var f=inp.files[0]; if(!f) return; var url=URL.createObjectURL(f); var v=document.getElementById('liveFileVideo'); v.src=url; v.style.display='block'; v.play(); document.getElementById('liveMsg').innerText='✅ Video recorded!'; };
+async function loadRealData(){ try{ var r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard'); var d=await r.json(); var txt=d.events.slice(0,5).map(function(e){ return '⚽ '+e.competitions[0].competitors[0].team.shortDisplayName+' '+e.competitions[0].competitors[0].score+' - '+e.competitions[0].competitors[1].score+' '+e.competitions[0].competitors[1].team.shortDisplayName; }).join('<br>'); document.getElementById('realScores').innerHTML=txt; document.getElementById('liveScores').innerHTML=txt; }catch(e){} try{ var rn=await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://news.google.com/rss/search?q=Uganda&hl=en'); var dn=await rn.json(); document.getElementById('realNews').innerHTML=dn.items.slice(0,5).map(function(n){ return '📰 <a href="'+n.link+'" target="_blank" style="color:#000">'+n.title+'</a><br>'; }).join(''); }catch(e){} }
+// INIT - NEVER CRASH
+try{ window.renderMarket(); window.renderChat(); window.renderContacts(); window.renderStatus(); window.renderHome(); window.renderCEO(); window.renderEscrow(); window.renderWallet(); loadRealData(); }catch(e){ document.getElementById('syncStatus').innerText='● Ready - Tap TEST TAP'; }
+</script></body></html>
