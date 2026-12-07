@@ -1,0 +1,134 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHATUG - Sell & 25 Games</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial;background:#0f1115;color:#fff;padding-bottom:90px}
+header{background:#075e54;padding:14px;display:flex;justify-content:space-between} .logo{font-weight:900;font-size:24px} .logo span{color:#ffeb3b}
+.topnav{display:flex;overflow-x:auto;background:#128c7e} .topnav button{background:none;border:none;color:#fff;padding:13px 15px;font-weight:900;white-space:nowrap} .topnav button.active{background:#075e54}
+.page{display:none;padding:14px}.page.active{display:block}
+.card{background:#1a1d24;border-radius:14px;padding:14px;margin-bottom:12px}
+.btn{background:#00e676;color:#000;border:none;padding:12px;border-radius:10px;font-weight:800;width:100%;margin-top:8px}
+.btn2{background:#ff9800;color:#000;border:none;padding:10px;border-radius:10px;font-weight:800;width:100%;margin-top:8px}
+input,textarea{width:100%;padding:11px;margin-top:8px;background:#2a2e37;border:none;border-radius:10px;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{background:#2a2e37;border-radius:12px;overflow:hidden}.item img{width:100%;height:110px;object-fit:cover}.item div{padding:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#1a1d24;display:flex;justify-content:space-around;padding:10px 0} nav button{background:none;border:none;color:#aaa;font-size:11px}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gcard{background:#2a2e37;border-radius:12px;padding:14px;text-align:center}
+.gcard b{font-size:15px}.gcard p{font-size:12px;color:#aaa;margin:6px 0}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cell{background:#444;height:60px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;border-radius:10px}
+canvas{background:#000;border-radius:12px;width:100%}
+#photoPreview{width:100%;height:170px;object-fit:cover;border-radius:12px;display:none;margin-top:10px}
+#gamePlay{display:none;background:#1a1d24;border:3px solid #e91e63;border-radius:14px;padding:14px;margin-bottom:12px}
+</style></head><body>
+<header><div class="logo">CHAT<span>UG</span></div><div>📷 🔍 ⋮</div></header>
+<div class="topnav"><button onclick="show('chats',this)">CHATS</button><button onclick="show('status',this)">STATUS</button><button onclick="show('calls',this)">CALLS</button><button onclick="show('market',this)">MARKET</button><button onclick="show('seller',this)" style="background:#ff9800;color:#000">⭐ SELLER</button><button onclick="show('games',this)" style="background:#e91e63">🎮 GAMES</button><button onclick="show('wallet',this)">WALLET</button><button onclick="show('live',this)">LIVE</button></div>
+
+<div id="chats" class="page active"><div class="card"><h3>CHATUG Auto — online</h3><p style="background:#dcf8c6;color:#000;padding:10px;border-radius:10px;margin-top:10px">Hello! Welcome to CHATUG Auto 🤖</p></div><div class="card"><b>Nakato Boutique</b><p>Dress available ✅</p></div><div class="card"><b>Kisubi Lake Hotel</b><p>Room available tonight</p></div></div>
+<div id="status" class="page"><div class="card"><h3>Status</h3><button class="btn2" onclick="alert('Status added')">+ Add Status</button></div></div>
+<div id="calls" class="page"><div class="card"><h3>Calls</h3><button class="btn">📞 Voice</button><button class="btn2">📹 Video</button></div></div>
+<div id="market" class="page"><h2>Marketplace 🛍️</h2><div class="grid" id="marketGrid" style="margin-top:10px"></div></div>
+
+<div id="seller" class="page"><div class="card" style="border:3px solid #ff9800"><h2>⭐ SELLER — Register Your Shop</h2>
+<input id="pTitle" placeholder="What are you selling?"><input id="pPrice" type="number" placeholder="Price UGX"><input id="pPhone" placeholder="WhatsApp 070...">
+<label style="display:block;margin-top:12px;font-weight:800">📸 ADD PHOTO</label><input type="file" accept="image/*" onchange="previewPhoto(event)"><img id="photoPreview"><textarea id="pDesc" placeholder="Describe..."></textarea><button class="btn" onclick="publishBusiness()">Publish Business →</button><p id="sellMsg" style="color:#00e676"></p></div><div class="card"><h3>My Listings</h3><div id="myListings">None yet</div></div></div>
+
+<div id="wallet" class="page"><div class="card"><h3>Wallet</h3><h1 id="bal">UGX 0</h1><button class="btn" onclick="addMoney()">+ Add Money</button></div></div>
+<div id="live" class="page"><div class="card"><h3>🔴 Live</h3><button class="btn2" onclick="alert('Live starting')">Start Live</button></div></div>
+
+<div id="games" class="page">
+<div class="card" style="border:3px solid #e91e63"><h2>🎮 GAMES WORLD — 25 Games</h2><p>Play online with friends!</p><input id="roomCode" placeholder="Room Code e.g. KISUBI123"><button class="btn" onclick="createRoom()">Create Room</button><button class="btn2" onclick="joinRoom()">Join Friend</button><p id="gameStatus" style="color:#00e676"></p></div>
+<div id="gamePlay"><h3 id="gameTitle">Game</h3><div id="gameArea"></div><button class="btn2" onclick="closeGame()">⬅ Back to All Games</button></div>
+<div class="ggrid" id="gamesGrid"></div>
+</div>
+
+<nav><button onclick="show('chats',this)">💬<br>Chats</button><button onclick="show('market',this)">🛍️<br>Market</button><button onclick="show('seller',this)" style="color:#ff9800">⭐<br>Seller</button><button onclick="show('games',this)" style="color:#e91e63">🎮<br>Games</button><button onclick="show('wallet',this)">💰<br>Wallet</button><button onclick="show('live',this)">🔴<br>Live</button></nav>
+<script>
+let products=[{t:"Fresh Rolex",p:"UGX 5,000",img:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400"},{t:"iPhone 11",p:"UGX 450,000",img:"https://images.unsplash.com/photo-1591337676887-a217a6970a8a?w=400"}];
+let myPhoto="";function render(){let h="";products.forEach(x=>{h+=`<div class="item"><img src="${x.img}"><div><b>${x.t}</b><br>${x.p}</div></div>`});document.getElementById('marketGrid').innerHTML=h;}render();
+function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function previewPhoto(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{myPhoto=r.result;let im=document.getElementById('photoPreview');im.src=myPhoto;im.style.display='block'};r.readAsDataURL(f);}
+function publishBusiness(){let t=document.getElementById('pTitle').value,p=document.getElementById('pPrice').value;if(!t||!p){alert('Add title+price');return;}let img=myPhoto||"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400";products.unshift({t:t,p:"UGX "+Number(p).toLocaleString(),img:img});render();document.getElementById('sellMsg').innerText="✅ Published! See MARKET";document.getElementById('myListings').innerHTML=`<div class="item"><img src="${img}"><div><b>${t}</b></div></div>`;show('market');}
+function addMoney(){let a=prompt("Amount?");if(a)document.getElementById('bal').innerText="UGX "+Number(a).toLocaleString();}
+// GAMES ENGINE - 25 GAMES
+let games=[
+{id:"efootball",e:"⚽",n:"eFootball Penalty",d:"Score like Ronaldo!"},
+{id:"mission",e:"🕵️",n:"Mission Spy",d:"Secret mission game"},
+{id:"racing",e:"🏎️",n:"Car Racing",d:"Dodge cars, be champion"},
+{id:"pubg",e:"🔫",n:"PUBG Shooter",d:"Tap targets, survive"},
+{id:"temple",e:"🏃",n:"Temple Run",d:"Run & jump coins"},
+{id:"subway",e:"🚇",n:"Subway Surfer",d:"Dodge trains"},
+{id:"candy",e:"🍬",n:"Candy Crush",d:"Match candies"},
+{id:"tictac",e:"❌",n:"Tic Tac Toe Online",d:"Play with friend live"},
+{id:"snake",e:"🐍",n:"Snake",d:"Classic snake"},
+{id:"memory",e:"🃏",n:"Memory Match",d:"Find pairs"},
+{id:"rps",e:"✊",n:"Rock Paper Scissors",d:"Vs computer"},
+{id:"dice",e:"🎲",n:"Dice + Ludo",d:"Roll & win"},
+{id:"guess",e:"🔢",n:"Guess Number",d:"1-100 challenge"},
+{id:"mine",e:"💣",n:"Minesweeper",d:"Avoid bombs"},
+{id:"hang",e:"🔤",n:"Hangman",d:"Guess word"},
+{id:"mole",e:"🐹",n:"Whack Mole",d:"Fast taps"},
+{id:"flappy",e:"🐦",n:"Flappy Bird",d:"Tap to fly"},
+{id:"break",e:"🧱",n:"Breakout",d:"Break bricks"},
+{id:"2048",e:"🔲",n:"2048",d:"Merge numbers"},
+{id:"checkers",e:"⚫",n:"Checkers",d:"2 players"},
+{id:"chess",e:"♟️",n:"Chess",d:"2 players"},
+{id:"sudoku",e:"9️⃣",n:"Sudoku",d:"Fill 1-9"},
+{id:"quiz",e:"🧠",n:"Football Quiz",d:"Who knows football?"},
+{id:"math",e:"➗",n:"Math Battle",d:"Fast maths"},
+{id:"slots",e:"🎰",n:"Slots / Casino",d:"Lucky spin"},
+];
+let gg=document.getElementById('gamesGrid');games.forEach(g=>{gg.innerHTML+=`<div class="gcard" onclick="openGame('${g.id}')"><div style="font-size:36px">${g.e}</div><b>${g.n}</b><p>${g.d}</p><button class="btn2">PLAY ▶</button></div>`});
+function closeGame(){document.getElementById('gamePlay').style.display='none';document.getElementById('gamesGrid').style.display='grid';}
+function openGame(id){
+document.getElementById('gamesGrid').style.display='none';let gp=document.getElementById('gamePlay');gp.style.display='block';
+let area=document.getElementById('gameArea');let title=document.getElementById('gameTitle');
+let G=games.find(x=>x.id==id);title.innerText=G.e+" "+G.n;
+if(id=="efootball"){let s=0;area.innerHTML=`<p>Score: <b id="efS">0</b> | Pick corner to shoot!</p><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px"><button class="btn" onclick="shoot()">⬆️ Left</button><button class="btn" onclick="shoot()">⬆️ Middle</button><button class="btn" onclick="shoot()">⬆️ Right</button></div><p id="efR" style="margin-top:10px"></p>`;window.shoot=()=>{let win=Math.random()>.4;if(win){s++;document.getElementById('efS').innerText=s;document.getElementById('efR').innerText="⚽ GOAL! Ronaldo style!"}else document.getElementById('efR').innerText="🧤 Saved by keeper! Try again";};}
+else if(id=="mission"){area.innerHTML=`<p>🕵️ Mission: Find the bomb in Kisubi! Pick a building:</p><button class="btn" onclick="mission(1)">🏠 House 1</button><button class="btn2" onclick="mission(2)">🏪 Shop 2</button><button class="btn" onclick="mission(3)">🏨 Hotel 3</button><p id="mR"></p>`;window.mission=(n)=>{let b=Math.floor(Math.random()*3)+1;document.getElementById('mR').innerText=n==b?"💣 Found! Mission Complete Hero!":"❌ Not here, try again Agent";};}
+else if(id=="racing"){area.innerHTML=`<p>🏎️ Tap to dodge! Score: <b id="rcS">0</b></p><button class="btn" onclick="race()">◀ Left</button><button class="btn2" onclick="race()">Right ▶</button><p id="rcR">Ready... GO!</p>`;let sc=0;window.race=()=>{sc+=10;document.getElementById('rcS').innerText=sc;document.getElementById('rcR').innerText=sc>50?"🏆 You Win Race! Champion!":"Vroom! Keep dodging...";};}
+else if(id=="pubg"){area.innerHTML=`<p>🔫 Tap enemy! Kills: <b id="pgK">0</b></p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><button class="btn2" onclick="kill()">🎯</button><button class="btn" onclick="kill()">🎯 Enemy</button><button class="btn2" onclick="kill()">🎯</button></div><p id="pgR"></p>`;let k=0;window.kill=()=>{k++;document.getElementById('pgK').innerText=k;document.getElementById('pgR').innerText=k>=10?"🏆 Winner Winner Chicken Dinner!":"Nice shot!";};}
+else if(id=="temple"){area.innerHTML=`<p>🏃 Coins: <b id="tpC">0</b></p><button class="btn" onclick="run()">🏃 Run + Jump</button><p id="tpR"></p>`;let c=0;window.run=()=>{c+=5;document.getElementById('tpC').innerText=c;document.getElementById('tpR').innerText="Coin collected! 🪙";};}
+else if(id=="subway"){area.innerHTML=`<p>🚇 Score: <b id="swS">0</b></p><button class="btn" onclick="sw()">⬅ Dodge</button><button class="btn2" onclick="sw()">Dodge ➡</button><p id="swR"></p>`;let s=0;window.sw=()=>{s+=20;document.getElementById('swS').innerText=s;document.getElementById('swR').innerText="You dodged train!";};}
+else if(id=="candy"){area.innerHTML=`<p>🍬 Tap candies to crush! Score: <b id="cdS">0</b></p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${["🍬","🍭","🍫","🍩","🍬","🍭","🍫","🍩"].map(c=>`<button style="font-size:28px;padding:12px;background:#444;border:none;border-radius:10px" onclick="crush(this)">${c}</button>`).join("")}</div>`;window.crush=(b)=>{b.innerText="💥";let s=document.getElementById('cdS');s.innerText=Number(s.innerText)+10;};}
+else if(id=="tictac"){area.innerHTML=`<p id="turnInfo">You are X - Tap cell</p><div class="board" id="board"></div><button class="btn" onclick="resetGame()">Reset</button>`;buildBoard();}
+else if(id=="snake"){area.innerHTML=`<canvas id="snake" width="300" height="180"></canvas><br><button class="btn" onclick="startSnake()">Play Snake</button><p id="snakeScore"></p>`;}
+else if(id=="memory"){area.innerHTML=`<div id="mem" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div><button class="btn2" onclick="initMem()">Shuffle</button>`;initMem();}
+else if(id=="rps"){area.innerHTML=`<button class="btn" onclick="playRPS()">Play Rock Paper Scissors</button><p id="rpsResult"></p>`;}
+else if(id=="dice"){area.innerHTML=`<button class="btn2" onclick="rollDice()">🎲 Roll Dice / Ludo</button><p id="diceRes"></p>`;}
+else if(id=="guess"){area.innerHTML=`<input id="guessN" type="number" placeholder="Guess 1-100"><button class="btn" onclick="guessNum()">Guess</button><p id="guessRes"></p>`;}
+else if(id=="mine"){area.innerHTML=`<div id="mine" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px"></div><button class="btn2" onclick="initMine()">New Mines</button>`;initMine();}
+else if(id=="hang"){area.innerHTML=`<p id="hangWord">_ _ _ _</p><input id="hangLetter" placeholder="Letter"><button class="btn" onclick="hangGuess()">Guess</button><p id="hangRes"></p>`;}
+else if(id=="mole"){area.innerHTML=`<p>Score: <span id="moleScore">0</span></p><button class="btn2" onclick="startMole()">Start Mole</button><div id="moleGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div>`;}
+else if(id=="flappy"){area.innerHTML=`<canvas id="flappy" width="300" height="180"></canvas><br><button class="btn" onclick="startFlappy()">Play Flappy</button>`;}
+else if(id=="break"){area.innerHTML=`<canvas id="breakout" width="300" height="180"></canvas><br><button class="btn2" onclick="startBreak()">Play Breakout</button>`;}
+else if(id=="2048"){area.innerHTML=`<div id="g2048" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"></div><button class="btn" onclick="move2048()">Add Tile</button>`;render2048();}
+else if(id=="checkers"){area.innerHTML=`<div id="checkers" style="display:grid;grid-template-columns:repeat(8,1fr);gap:2px"></div><p>2 players, tap to play</p>`;renderCheckers();}
+else if(id=="chess"){area.innerHTML=`<div id="chessBoard" style="display:grid;grid-template-columns:repeat(8,1fr);gap:2px"></div><p>2 players</p>`;renderChess();}
+else if(id=="sudoku"){area.innerHTML=`<div id="sudoku" style="display:grid;grid-template-columns:repeat(9,1fr);gap:2px"></div>`;renderSudoku();}
+else if(id=="quiz"){area.innerHTML=`<p>Who won World Cup 2022?</p><button class="btn" onclick="quiz(1)">Brazil</button><button class="btn2" onclick="quiz(2)">Argentina ✅</button><button class="btn" onclick="quiz(3)">France</button><p id="qR"></p>`;window.quiz=(n)=>{document.getElementById('qR').innerText=n==2?"🎉 Correct! Messi!":"Wrong, try again";};}
+else if(id=="math"){area.innerHTML=`<p>5 + 7 = ?</p><button class="btn" onclick="math(12)">12</button><button class="btn2" onclick="math(10)">10</button><p id="mthR"></p>`;window.math=(n)=>{document.getElementById('mthR').innerText=n==12?"✅ Fast!":"❌ Try again";};}
+else if(id=="slots"){area.innerHTML=`<button class="btn2" onclick="slots()">🎰 Spin Slots</button><p id="slR" style="font-size:30px"></p>`;window.slots=()=>{let e=["🍒","⭐","🍋","💎","7️⃣"];let r=e[Math.floor(Math.random()*5)]+" "+e[Math.floor(Math.random()*5)]+" "+e[Math.floor(Math.random()*5)];document.getElementById('slR').innerText=r;};}
+else {area.innerHTML=`<p>Game loading... Tap PLAY</p><button class="btn" onclick="alert('Have fun!')">Play</button>`;}
+window.scrollTo(0,0);
+}
+// helpers for games inside play area
+let peer=null,conn=null,mySymbol="X",boardState=["","","","","","","","",""],myTurn=true;
+function buildBoard(){let b=document.getElementById('board');if(!b)return;b.innerHTML="";boardState.forEach((v,i)=>{let d=document.createElement('div');d.className='cell';d.innerText=v;d.onclick=()=>makeMove(i);b.appendChild(d);});}
+function makeMove(i){if(boardState[i]||!myTurn)return;boardState[i]=mySymbol;myTurn=false;buildBoard();if(conn)conn.send({type:"move",i:i,sym:mySymbol});}
+function receiveMove(i,sym){boardState[i]=sym;myTurn=true;buildBoard();}
+function resetGame(){boardState=["","","","","","","","",""];buildBoard();}
+function createRoom(){let code=document.getElementById('roomCode').value.trim()||"KISUBI"+Math.floor(Math.random()*1000);document.getElementById('roomCode').value=code;mySymbol="X";peer=new Peer("chatug-"+code);peer.on('open',()=>document.getElementById('gameStatus').innerText="✅ Room "+code+" created! Send to friend");peer.on('connection',c=>{conn=c;conn.on('data',d=>{if(d.type=="move")receiveMove(d.i,d.sym);});document.getElementById('gameStatus').innerText="✅ Friend Joined!";});}
+function joinRoom(){let code=document.getElementById('roomCode').value.trim();if(!code){alert('Enter code');return;}mySymbol="O";myTurn=false;peer=new Peer();peer.on('open',()=>{conn=peer.connect("chatug-"+code);conn.on('open',()=>document.getElementById('gameStatus').innerText="✅ Connected! You are O");conn.on('data',d=>{if(d.type=="move")receiveMove(d.i,d.sym);});});}
+function playRPS(){let c=["Rock","Paper","Scissors"][Math.floor(Math.random()*3)];let u=prompt("Rock, Paper or Scissors?");if(!u)return;document.getElementById('rpsResult').innerText=`You: ${u} | Computer: ${c}`;}
+function rollDice(){document.getElementById('diceRes').innerText="🎲 Rolled: "+(Math.floor(Math.random()*6)+1)+" | Ludo Player: "+(Math.random()>.5?"1 Wins":"2 Wins");}
+let secret=Math.floor(Math.random()*100)+1;function guessNum(){let g=document.getElementById('guessN').value;document.getElementById('guessRes').innerText=g==secret?"🎉 Correct!":g<secret?"Too low":"Too high";}
+function startSnake(){let cv=document.getElementById('snake');if(!cv)return;let ctx=cv.getContext('2d');ctx.fillStyle="#000";ctx.fillRect(0,0,300,180);ctx.fillStyle="#00e676";ctx.fillRect(50,50,80,10);ctx.fillStyle="red";ctx.fillRect(150,80,10,10);document.getElementById('snakeScore').innerText="Snake ready! Use arrow keys on computer, tap to move on phone. Score 10!";}
+function initMem(){let vals=["🍎","🍎","🐶","🐶","🚗","🚗","⭐","⭐"];vals.sort(()=>Math.random()-.5);let h=document.getElementById('mem');if(!h)return;h.innerHTML="";vals.forEach(v=>{let d=document.createElement('div');d.style.cssText="background:#444;height:45px;display:flex;align-items:center;justify-content:center;font-size:22px;border-radius:8px";d.innerText="?";d.onclick=()=>{d.innerText=v};h.appendChild(d);});}
+function initMine(){let h=document.getElementById('mine');if(!h)return;h.innerHTML="";for(let i=0;i<25;i++){let d=document.createElement('div');d.style.cssText="background:#444;height:32px;display:flex;align-items:center;justify-content:center";d.innerText="?";let b=Math.random()<.2;d.onclick=()=>{d.innerText=b?"💣":"✅"};h.appendChild(d);}}
+let hangWord="KISUBI",hangShown=[" _ "," _ "," _ "," _ "," _ "," _ "];function hangGuess(){let l=document.getElementById('hangLetter').value.toUpperCase();hangWord.split("").forEach((ch,i)=>{if(ch==l)hangShown[i]=" "+ch+" "});document.getElementById('hangWord').innerText=hangShown.join("");}
+let moleScore=0;function startMole(){let g=document.getElementById('moleGrid');if(!g)return;g.innerHTML="";for(let i=0;i<9;i++){let d=document.createElement('div');d.style.cssText="background:#444;height:45px;display:flex;align-items:center;justify-content:center;font-size:22px";d.innerText="🕳️";d.onclick=()=>{if(d.innerText=="🐹"){moleScore++;document.getElementById('moleScore').innerText=moleScore;d.innerText="🕳️"}};g.appendChild(d);}let iv=setInterval(()=>{let c=g.children;let r=Math.floor(Math.random()*9);c[r].innerText="🐹";setTimeout(()=>{if(c[r].innerText=="🐹")c[r].innerText="🕳️"},800)},900);setTimeout(()=>clearInterval(iv),12000);}
+function startFlappy(){let cv=document.getElementById('flappy');if(!cv)return;let ctx=cv.getContext('2d');ctx.fillStyle="#87ceeb";ctx.fillRect(0,0,300,180);ctx.fillStyle="yellow";ctx.fillRect(50,80,20,20);alert("Flappy! Tap canvas to flap - demo ready");}
+function startBreak(){let cv=document.getElementById('breakout');if(!cv)return;let ctx=cv.getContext('2d');ctx.fillStyle="#000";ctx.fillRect(0,0,300,180);ctx.fillStyle="#e91e63";for(let i=0;i<6;i++)ctx.fillRect(i*50,20,40,15);ctx.fillStyle="#fff";ctx.fillRect(130,150,40,10);}
+let t2048=[0,0,2,0,0,0,0,0,0,2,0,0,0,0,0,0];function render2048(){let h=document.getElementById('g2048');if(!h)return;h.innerHTML="";t2048.forEach(v=>{let d=document.createElement('div');d.style.cssText="background:#444;height:38px;display:flex;align-items:center;justify-content:center";d.innerText=v||"";h.appendChild(d);});}function move2048(){let i=Math.floor(Math.random()*16);t2048[i]=t2048[i]?t2048[i]*2:2;render2048();}
+function renderCheckers(){let h=document.getElementById('checkers');if(!h)return;h.innerHTML="";for(let i=0;i<64;i++){let d=document.createElement('div');let r=Math.floor(i/8),c=i%8;d.style.background=(r+c)%2?"#fff":"#8b4513";d.style.height="26px";d.style.display="flex";d.style.alignItems="center";d.style.justifyContent="center";if(r<3&&(r+c)%2)d.innerText="⚫";if(r>4&&(r+c)%2)d.innerText="⚪";h.appendChild(d);}}
+function renderChess(){let h=document.getElementById('chessBoard');if(!h)return;h.innerHTML="";for(let i=0;i<64;i++){let d=document.createElement('div');let r=Math.floor(i/8),c=i%8;d.style.background=(r+c)%2?"#eee":"#777";d.style.height="26px";d.style.display="flex";d.style.alignItems="center";d.style.justifyContent="center";d.style.color="#000";if(i<8)d.innerText=["♜","♞","♝","♛","♚","♝","♞","♜"][i];if(i>=8&&i<16)d.innerText="♟";if(i>=48&&i<56)d.innerText="♙";if(i>=56)d.innerText=["♖","♘","♗","♕","♔","♗","♘","♖"][i-56];h.appendChild(d);}}
+function renderSudoku(){let h=document.getElementById('sudoku');if(!h)return;h.innerHTML="";let p=[5,3,0,0,7,0,0,0,0,6,0,0,1,9,5,0,0,0,0,9,8,0,0,0,0,6,0,8,0,0,0,6,0,0,0,3,4,0,0,8,0,3,0,0,1,7,0,0,0,2,0,0,0,6,0,6,0,0,0,0,2,8,0,0,0,0,4,1,9,0,0,5,0,0,0,0,8,0,0,7,9];p.forEach(v=>{let d=document.createElement('div');d.style.cssText="background:#333;height:22px;display:flex;align-items:center;justify-content:center";d.innerText=v||"";h.appendChild(d);});}
+</script></body></html>
