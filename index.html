@@ -1,527 +1,71 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHATUG - WhatsApp + Wallet + Live TV</title>
+<title>CHATUG</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}body{background:#efeae2;padding-bottom:80px}
-.top{background:#075e54;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+.top{background:#075e54;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;position:sticky;top:0;z-index:20}
 .tabs{display:flex;background:#075e54;position:sticky;top:52px;z-index:20;overflow-x:auto}.tabs button{flex:1;padding:12px 8px;color:#c8e6c9;background:none;border:none;font-weight:700;white-space:nowrap}.tabs button.on{color:#fff;border-bottom:3px solid #fff}
-.page{display:none}.page.on{display:block}
-.card{background:#fff;margin:8px;border-radius:12px;padding:12px;box-shadow:0 1px 3px #0002}
+.page{display:none}.page.on{display:block}.card{background:#fff;margin:8px;border-radius:12px;padding:12px;box-shadow:0 1px 3px #0002}
 .row{display:flex;gap:10px;align-items:center}.ava{width:50px;height:50px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden;border:3px solid #25d366}.ava img{width:100%;height:100%;object-fit:cover}
 .btn{background:#25d366;border:none;padding:11px;border-radius:20px;font-weight:700;width:100%;margin-top:8px}.btn2{background:#075e54;color:#fff}.btn3{background:#000;color:#fff}.btnG{background:#eee}
 input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:7px}
-.chatbox{height:320px;overflow:auto;background:#ece5dd;padding:10px;border-radius:10px}.msg{max-width:82%;padding:8px 10px;border-radius:12px;margin:5px 0;font-size:14px}.me{background:#dcf8c6;margin-left:auto}.other{background:#fff}.bot{background:#fff;border-left:4px solid #25d366}
+.chatbox{height:300px;overflow:auto;background:#ece5dd;padding:10px;border-radius:10px}.msg{max-width:82%;padding:8px 10px;border-radius:12px;margin:5px 0;font-size:14px}.me{background:#dcf8c6;margin-left:auto}.other{background:#fff}.bot{background:#fff;border-left:4px solid #25d366}
 .small{font-size:12px;color:#666}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:99}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:30}.nav button{flex:1;padding:10px 2px;border:none;background:none;font-size:11px}.nav button.on{color:#075e54;font-weight:800}
-.live{height:480px;background:#000;color:#fff;position:relative;border-radius:14px;overflow:hidden;margin:8px}.live img{width:100%;height:100%;object-fit:cover}.liveInfo{position:absolute;bottom:0;padding:12px;background:linear-gradient(transparent,#000);width:100%}
+.live{height:460px;background:#000;color:#fff;position:relative;border-radius:14px;overflow:hidden;margin:8px}.live img{width:100%;height:100%;object-fit:cover}.liveInfo{position:absolute;bottom:0;padding:12px;background:linear-gradient(transparent,#000);width:100%}
 .pill{display:inline-block;background:#ff0050;color:#fff;padding:3px 8px;border-radius:10px;font-size:11px}.pill2{background:#075e54}.hide{display:none}
-.statusRow{display:flex;gap:12px;overflow-x:auto;padding:8px}.sItem{text-align:center;min-width:62px}.sItem .ava{width:60px;height:60px;margin:auto}
 .wallet{background:linear-gradient(135deg,#075e54,#25d366);color:#fff;border-radius:16px;padding:18px;margin:8px}.big{font-size:32px;font-weight:800}
 .cat{display:flex;gap:8px;overflow-x:auto;padding:8px}.cat button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:#fff}.cat button.on{background:#075e54;color:#fff}
-.tick{color:#53bdeb;font-size:11px}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:100;padding:16px}.modal.on{display:flex}.mbox{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:380px}.mbox h3{margin-bottom:8px}
+.lite{background:#fff3cd;border:1px solid #ffcc00;border-radius:10px;padding:10px;margin:8px;font-size:13px}
 </style></head>
 <body>
-<div class="top"><div><b>CHATUG 🇺🇬</b><div class="small" style="color:#d0f0d5">WhatsApp • Wallet • Live TV • 24/7 Bot</div></div><span style="background:#25d366;color:#000;padding:5px 10px;border-radius:20px;font-size:12px">● LIVE</span></div>
+<div class="top"><div><b>CHATUG 🇺🇬</b><div class="small" style="color:#d0f0d5">Marketplace • You Sell, We Connect • CEO Earns 5%</div></div><span style="background:#25d366;color:#000;padding:5px 10px;border-radius:20px;font-size:12px">● LIVE</span></div>
+<div class="lite">📶 <b>LITE MODE ON</b> • Low Data • Images load only when you tap • No auto-play video</div>
 <div class="tabs"><button onclick="tab('chats',this)" class="on">Chats</button><button onclick="tab('status',this)">Status</button><button onclick="tab('calls',this)">Calls</button><button onclick="tab('market',this)">Market</button><button onclick="tab('wallet',this)">Wallet</button><button onclick="tab('live',this)">Live TV</button><button onclick="tab('sell',this)">Sell</button></div>
 
-<!-- CHATS -->
-<div id="chats" class="page on">
-<div class="card"><input id="search" placeholder="Search or start new chat..." oninput="renderChats()"><button class="btn btnG" onclick="clearSearch()">❌ Clear Search - Show All Chats</button></div>
-<div id="chatList"></div>
-<div id="chatView" class="card hide"><b id="chatName"></b> <span class="small" id="typing"></span><div id="chatBox" class="chatbox"></div><div class="row"><button onclick="toast('🎤 Hold to record voice note...')" style="width:44px;height:44px;border-radius:50%;border:none;background:#eee;font-size:18px">🎤</button><input id="chatInput" placeholder="Message"><button onclick="sendMsg()" style="width:50px;height:44px;background:#25d366;border:none;border-radius:50%;font-size:20px">➤</button></div><div class="row"><button class="btn btnG" onclick="toast('📷 Camera opened - take photo to send')">📷 Camera</button><button class="btn btnG" onclick="toast('😀 Emoji picker')">😀 Emoji</button></div><button class="btn btnG" onclick="closeChat()">← Back</button></div>
-<div class="card"><b>🤖 CHATUG Bot 24/7</b><p class="small">Type 1 Products, 2 Delivery, 3 Wallet, 4 Live</p><button class="btn" onclick="openChat('CHATUG Bot')">Chat with Bot</button></div>
-</div>
+<div id="chats" class="page on"><div class="card"><input id="search" placeholder="Search..." oninput="renderChats()"><button class="btn btnG" onclick="clearSearch()">❌ Clear Search</button></div><div id="chatList"></div><div id="chatView" class="card hide"><b id="chatName"></b><div id="chatBox" class="chatbox"></div><div class="row"><input id="chatInput" placeholder="Message"><button onclick="sendMsg()" style="width:50px;height:44px;background:#25d366;border:none;border-radius:50%;font-size:20px">➤</button></div><button class="btn btnG" onclick="closeChat()">← Back</button></div><div class="card"><b>🤖 CHATUG Bot 24/7</b><p class="small">1=Products 2=Delivery 3=Wallet 4=Live</p><button class="btn" onclick="openChat('CHATUG Bot')">Chat with Bot</button></div></div>
 
-<!-- STATUS LIKE WHATSAPP -->
-<div id="status" class="page"><div class="card row"><div class="ava">👤</div><div style="flex:1"><b>My Status</b><div class="small">Tap to add status</div></div><button onclick="addStatus()" style="padding:8px 12px;border-radius:20px;border:none;background:#25d366;font-weight:700">+ Add</button></div><b style="padding:10px">Recent Updates</b><div id="statusList"></div><div class="card"><b>How Status Works:</b><p class="small">Tap any status to view full-screen like WhatsApp. It disappears after 24h.</p></div></div>
+<div id="status" class="page"><div class="card row"><div class="ava">👤</div><div style="flex:1"><b>My Status</b><div class="small">Tap to add</div></div><button onclick="showModal('status')" style="padding:8px 12px;border-radius:20px;border:none;background:#25d366;font-weight:700">+ Add</button></div><div id="statusList"></div></div>
+<div id="calls" class="page"><div id="callList"></div><div class="card"><b>Make Call</b><input id="callNum" placeholder="077..."><button class="btn" onclick="toast('📞 Calling...')">📞 Call</button></div></div>
 
-<!-- CALLS -->
-<div id="calls" class="page"><div id="callList"></div><div class="card"><b>Make a Call</b><input id="callNum" placeholder="Enter number 077..."><button class="btn" onclick="toast('📞 Calling '+document.getElementById('callNum').value+' ...')">📞 Call Now</button></div></div>
+<div id="market" class="page"><div class="card"><b>🛍️ CHATUG Market — NOT Jumia</b><p class="small">Sellers own products. Sellers deliver. CHATUG only connects + protects with Escrow. CEO earns 5% commission automatically, no work.</p><p class="small">🛡️ <b>Anti-Corruption:</b> Price locked after order • Money in Escrow until delivery confirmed • Report + Rating on every seller.</p></div><div id="products"></div></div>
 
-<!-- MARKET -->
-<div id="market" class="page"><div class="card"><b>🛍️ Market - Sellers Sell Direct</b></div><div id="products"></div></div>
+<div id="wallet" class="page"><div class="wallet"><div class="small">CHATUG WALLET • UGX • DEMO</div><div class="big" id="bal">UGX 0</div><div class="small">Buyer Wallet</div><div class="row"><button class="btn" onclick="showModal('add')">+ Add Money</button><button class="btn btn2" onclick="showModal('send')">Send Money</button></div></div><div class="card"><b>CEO Earnings (Demo)</b><p>Your commission: <b id="ceoEarn">UGX 0</b> from 5% fee. You did 0 work.</p></div><div class="card"><b>History</b><div id="walletHist"><p class="small">No transactions yet.</p></div></div></div>
 
-<!-- WALLET -->
-<div id="wallet" class="page">
-<div class="wallet"><div class="small">CHATUG WALLET • UGX</div><div class="big" id="bal">UGX 0</div><div class="small">077XXXXXXX • Brian • Verified</div><div class="row"><button class="btn" onclick="addMoney()">+ Add Money</button><button class="btn btn2" onclick="sendMoney()">Send Money</button></div></div>
-<div class="card"><b>Quick Actions</b><div class="row"><button class="btn btnG" onclick="toast('📺 Buy Airtime - MTN / Airtel')">Airtime</button><button class="btn btnG" onclick="toast('💡 Pay Yaka / Water')">Bills</button></div><div class="row"><button class="btn btnG" onclick="toast('🎟️ Buy Data Bundle')">Data</button><button class="btn btnG" onclick="toast('🎥 Pay for Live Gift')">Gifts</button></div></div>
-<div class="card"><b>History</b><div id="walletHist"><p class="small">No transactions yet. Add money to start.</p></div></div>
-<div class="card"><p class="small"><b>Real Money Note:</b> Wallet is DEMO now. After MTN/Airtel API approval, this wallet will connect to real MoMo. Never put real API keys in this file.</p></div>
-</div>
+<div id="live" class="page"><div class="cat"><button onclick="filterLive('All',this)" class="on">All</button><button onclick="filterLive('News',this)">📰 News</button><button onclick="filterLive('Sports',this)">⚽ Sports</button><button onclick="filterLive('Music',this)">🎵 Music</button></div><div id="liveList"></div></div>
 
-<!-- LIVE TV -->
-<div id="live" class="page">
-<div class="cat"><button onclick="filterLive('All',this)" class="on">All</button><button onclick="filterLive('News',this)">📰 News</button><button onclick="filterLive('Sports',this)">⚽ Sports</button><button onclick="filterLive('Music',this)">🎵 Music</button><button onclick="filterLive('Live',this)">🎥 Live</button></div>
-<div id="liveList"></div>
-<div class="card"><button class="btn btn3" onclick="toast('🎥 You are LIVE! People can watch you now.')">🎥 Go Live Now</button></div>
-</div>
+<div id="sell" class="page"><div class="card"><h3>Your Own Shop — You Are The Seller</h3><p class="small">You keep 95%. CHATUG keeps 5% for connecting you.</p><input id="sName" placeholder="Shop Name"><input id="sPhone" placeholder="Your MoMo Number"><input id="pName" placeholder="Product Name"><input id="pPrice" placeholder="Price UGX"><button class="btn" onclick="addProduct()">Publish →</button></div></div>
 
-<!-- SELL -->
-<div id="sell" class="page"><div class="card"><h3>Your Own Shop</h3><input id="sName" placeholder="Shop Name"><input id="sPhone" placeholder="Your MoMo Number"><input id="pName" placeholder="Product Name"><input id="pPrice" placeholder="Price UGX"><input id="pImg" placeholder="Photo Link (optional)"><button class="btn" onclick="addProduct()">Publish Product →</button></div></div>
+<!-- BEAUTIFUL IN-APP POPUP - NO WEBSITE NAME -->
+<div id="modal" class="modal"><div class="mbox"><h3 id="mTitle">Title</h3><p id="mText" class="small"></p><div id="mBody"></div><div class="row" style="margin-top:12px"><button class="btn btnG" onclick="closeModal()">Cancel</button><button class="btn" id="mOk" onclick="modalOk()">OK</button></div></div></div>
 
 <div class="nav"><button onclick="tab('chats',this)" class="on">💬<br>Chats</button><button onclick="tab('status',this)">🟢<br>Status</button><button onclick="tab('calls',this)">📞<br>Calls</button><button onclick="tab('market',this)">🛍️<br>Market</button><button onclick="tab('wallet',this)">👛<br>Wallet</button><button onclick="tab('live',this)">📺<br>Live</button></div>
 <div id="toast" class="toast"></div>
 <script>
-let balance=0;let products=[
-{shop:"Nakato Fashion",name:"Ladies Dress",price:35000,phone:"0771234567",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400"},
-{shop:"Kampala Shoes",name:"Sneakers",price:65000,phone:"0709876543",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"},
-{shop:"Fresh Foods UG",name:"Rolex Combo",price:8000,phone:"0785551122",img:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400"}];
-let chats=[
-{name:"Nakato Fashion",last:"Yes dress is available ✅",time:"5:10 PM",img:"👗"},
-{name:"Kampala Shoes",last:"Size 42 is there",time:"4:45 PM",img:"👟"},
-{name:"CHATUG Bot",last:"Hello! I am online 24/7 🤖",time:"Now",img:"🤖"},
-{name:"Mama Naki - Food",last:"Rolex is ready 🔥",time:"2:30 PM",img:"🍔"},
-{name:"Brian - Sports",last:"Man Utd won 2-1!",time:"Yesterday",img:"⚽"}];
-let statuses=[
-{name:"Nakato",text:"New dresses just arrived! 35k only ❤️",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",time:"10 min ago"},
-{name:"Kampala Shoes",text:"Sneakers sale! 65k 🔥",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",time:"1h ago"},
-{name:"NTV U<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHATUG - WhatsApp + Wallet + Live TV</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}body{background:#efeae2;padding-bottom:80px}
-.top{background:#075e54;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
-.tabs{display:flex;background:#075e54;position:sticky;top:52px;z-index:20;overflow-x:auto}.tabs button{flex:1;padding:12px 8px;color:#c8e6c9;background:none;border:none;font-weight:700;white-space:nowrap}.tabs button.on{color:#fff;border-bottom:3px solid #fff}
-.page{display:none}.page.on{display:block}
-.card{background:#fff;margin:8px;border-radius:12px;padding:12px;box-shadow:0 1px 3px #0002}
-.row{display:flex;gap:10px;align-items:center}.ava{width:50px;height:50px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden;border:3px solid #25d366}.ava img{width:100%;height:100%;object-fit:cover}
-.btn{background:#25d366;border:none;padding:11px;border-radius:20px;font-weight:700;width:100%;margin-top:8px}.btn2{background:#075e54;color:#fff}.btn3{background:#000;color:#fff}.btnG{background:#eee}
-input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:7px}
-.chatbox{height:320px;overflow:auto;background:#ece5dd;padding:10px;border-radius:10px}.msg{max-width:82%;padding:8px 10px;border-radius:12px;margin:5px 0;font-size:14px}.me{background:#dcf8c6;margin-left:auto}.other{background:#fff}.bot{background:#fff;border-left:4px solid #25d366}
-.small{font-size:12px;color:#666}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:99}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:30}.nav button{flex:1;padding:10px 2px;border:none;background:none;font-size:11px}.nav button.on{color:#075e54;font-weight:800}
-.live{height:480px;background:#000;color:#fff;position:relative;border-radius:14px;overflow:hidden;margin:8px}.live img{width:100%;height:100%;object-fit:cover}.liveInfo{position:absolute;bottom:0;padding:12px;background:linear-gradient(transparent,#000);width:100%}
-.pill{display:inline-block;background:#ff0050;color:#fff;padding:3px 8px;border-radius:10px;font-size:11px}.pill2{background:#075e54}.hide{display:none}
-.statusRow{display:flex;gap:12px;overflow-x:auto;padding:8px}.sItem{text-align:center;min-width:62px}.sItem .ava{width:60px;height:60px;margin:auto}
-.wallet{background:linear-gradient(135deg,#075e54,#25d366);color:#fff;border-radius:16px;padding:18px;margin:8px}.big{font-size:32px;font-weight:800}
-.cat{display:flex;gap:8px;overflow-x:auto;padding:8px}.cat button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:#fff}.cat button.on{background:#075e54;color:#fff}
-.tick{color:#53bdeb;font-size:11px}
-</style></head>
-<body>
-<div class="top"><div><b>CHATUG 🇺🇬</b><div class="small" style="color:#d0f0d5">WhatsApp • Wallet • Live TV • 24/7 Bot</div></div><span style="background:#25d366;color:#000;padding:5px 10px;border-radius:20px;font-size:12px">● LIVE</span></div>
-<div class="tabs"><button onclick="tab('chats',this)" class="on">Chats</button><button onclick="tab('status',this)">Status</button><button onclick="tab('calls',this)">Calls</button><button onclick="tab('market',this)">Market</button><button onclick="tab('wallet',this)">Wallet</button><button onclick="tab('live',this)">Live TV</button><button onclick="tab('sell',this)">Sell</button></div>
-
-<!-- CHATS -->
-<div id="chats" class="page on">
-<div class="card"><input id="search" placeholder="Search or start new chat..." oninput="renderChats()"><button class="btn btnG" onclick="clearSearch()">❌ Clear Search - Show All Chats</button></div>
-<div id="chatList"></div>
-<div id="chatView" class="card hide"><b id="chatName"></b> <span class="small" id="typing"></span><div id="chatBox" class="chatbox"></div><div class="row"><button onclick="toast('🎤 Hold to record voice note...')" style="width:44px;height:44px;border-radius:50%;border:none;background:#eee;font-size:18px">🎤</button><input id="chatInput" placeholder="Message"><button onclick="sendMsg()" style="width:50px;height:44px;background:#25d366;border:none;border-radius:50%;font-size:20px">➤</button></div><div class="row"><button class="btn btnG" onclick="toast('📷 Camera opened - take photo to send')">📷 Camera</button><button class="btn btnG" onclick="toast('😀 Emoji picker')">😀 Emoji</button></div><button class="btn btnG" onclick="closeChat()">← Back</button></div>
-<div class="card"><b>🤖 CHATUG Bot 24/7</b><p class="small">Type 1 Products, 2 Delivery, 3 Wallet, 4 Live</p><button class="btn" onclick="openChat('CHATUG Bot')">Chat with Bot</button></div>
-</div>
-
-<!-- STATUS LIKE WHATSAPP -->
-<div id="status" class="page"><div class="card row"><div class="ava">👤</div><div style="flex:1"><b>My Status</b><div class="small">Tap to add status</div></div><button onclick="addStatus()" style="padding:8px 12px;border-radius:20px;border:none;background:#25d366;font-weight:700">+ Add</button></div><b style="padding:10px">Recent Updates</b><div id="statusList"></div><div class="card"><b>How Status Works:</b><p class="small">Tap any status to view full-screen like WhatsApp. It disappears after 24h.</p></div></div>
-
-<!-- CALLS -->
-<div id="calls" class="page"><div id="callList"></div><div class="card"><b>Make a Call</b><input id="callNum" placeholder="Enter number 077..."><button class="btn" onclick="toast('📞 Calling '+document.getElementById('callNum').value+' ...')">📞 Call Now</button></div></div>
-
-<!-- MARKET -->
-<div id="market" class="page"><div class="card"><b>🛍️ Market - Sellers Sell Direct</b></div><div id="products"></div></div>
-
-<!-- WALLET -->
-<div id="wallet" class="page">
-<div class="wallet"><div class="small">CHATUG WALLET • UGX</div><div class="big" id="bal">UGX 0</div><div class="small">077XXXXXXX • Brian • Verified</div><div class="row"><button class="btn" onclick="addMoney()">+ Add Money</button><button class="btn btn2" onclick="sendMoney()">Send Money</button></div></div>
-<div class="card"><b>Quick Actions</b><div class="row"><button class="btn btnG" onclick="toast('📺 Buy Airtime - MTN / Airtel')">Airtime</button><button class="btn btnG" onclick="toast('💡 Pay Yaka / Water')">Bills</button></div><div class="row"><button class="btn btnG" onclick="toast('🎟️ Buy Data Bundle')">Data</button><button class="btn btnG" onclick="toast('🎥 Pay for Live Gift')">Gifts</button></div></div>
-<div class="card"><b>History</b><div id="walletHist"><p class="small">No transactions yet. Add money to start.</p></div></div>
-<div class="card"><p class="small"><b>Real Money Note:</b> Wallet is DEMO now. After MTN/Airtel API approval, this wallet will connect to real MoMo. Never put real API keys in this file.</p></div>
-</div>
-
-<!-- LIVE TV -->
-<div id="live" class="page">
-<div class="cat"><button onclick="filterLive('All',this)" class="on">All</button><button onclick="filterLive('News',this)">📰 News</button><button onclick="filterLive('Sports',this)">⚽ Sports</button><button onclick="filterLive('Music',this)">🎵 Music</button><button onclick="filterLive('Live',this)">🎥 Live</button></div>
-<div id="liveList"></div>
-<div class="card"><button class="btn btn3" onclick="toast('🎥 You are LIVE! People can watch you now.')">🎥 Go Live Now</button></div>
-</div>
-
-<!-- SELL -->
-<div id="sell" class="page"><div class="card"><h3>Your Own Shop</h3><input id="sName" placeholder="Shop Name"><input id="sPhone" placeholder="Your MoMo Number"><input id="pName" placeholder="Product Name"><input id="pPrice" placeholder="Price UGX"><input id="pImg" placeholder="Photo Link (optional)"><button class="btn" onclick="addProduct()">Publish Product →</button></div></div>
-
-<div class="nav"><button onclick="tab('chats',this)" class="on">💬<br>Chats</button><button onclick="tab('status',this)">🟢<br>Status</button><button onclick="tab('calls',this)">📞<br>Calls</button><button onclick="tab('market',this)">🛍️<br>Market</button><button onclick="tab('wallet',this)">👛<br>Wallet</button><button onclick="tab('live',this)">📺<br>Live</button></div>
-<div id="toast" class="toast"></div>
-<script>
-let balance=0;let products=[
-{shop:"Nakato Fashion",name:"Ladies Dress",price:35000,phone:"0771234567",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400"},
-{shop:"Kampala Shoes",name:"Sneakers",price:65000,phone:"0709876543",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"},
-{shop:"Fresh Foods UG",name:"Rolex Combo",price:8000,phone:"0785551122",img:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400"}];
-let chats=[
-{name:"Nakato Fashion",last:"Yes dress is available ✅",time:"5:10 PM",img:"👗"},
-{name:"Kampala Shoes",last:"Size 42 is there",time:"4:45 PM",img:"👟"},
-{name:"CHATUG Bot",last:"Hello! I am online 24/7 🤖",time:"Now",img:"🤖"},
-{name:"Mama Naki - Food",last:"Rolex is ready 🔥",time:"2:30 PM",img:"🍔"},
-{name:"Brian - Sports",last:"Man Utd won 2-1!",time:"Yesterday",img:"⚽"}];
-let statuses=[
-{name:"Nakato",text:"New dresses just arrived! 35k only ❤️",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",time:"10 min ago"},
-{name:"Kampala Shoes",text:"Sneakers sale! 65k 🔥",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",time:"1h ago"},
-{name:"NTV Uganda",text:"Breaking: Kampala traffic update",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600",time:"2h ago"}];
-let lives=[
-{cat:"News",user:"@ntv_uganda",title:"News: Kampala Today - Traffic, Weather",views:"12k",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600"},
-{cat:"Sports",user:"@sports_ug",title:"LIVE: Vipers vs KCCA - 2nd Half!",views:"8.5k",img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=600"},
-{cat:"Music",user:"@eddy_live",title:"LIVE Music: New Ugandan Hits 🎵",views:"5.2k",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600"},
-{cat:"Live",user:"@nakato_live",title:"Selling dresses LIVE - 35k!",views:"1.2k",img:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600"},
-{cat:"News",user:"@bukedde",title:"News in Luganda - Evening Bulletin",views:"9k",img:"https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=600"},
-{cat:"Sports",user:"@manutd_fans",title:"Man Utd vs Arsenal - Watch Party",views:"3k",img:"https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=600"}];
+let balance=0,ceo=0,modalType='',pendingStatus=0;
+let products=[{shop:"Nakato Fashion",name:"Ladies Dress",price:35000,phone:"0771234567",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400"},{shop:"Kampala Shoes",name:"Sneakers",price:65000,phone:"0709876543",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"}];
+let chats=[{name:"Nakato Fashion",last:"Yes dress available ✅",time:"5:10 PM",img:"👗"},{name:"CHATUG Bot",last:"Hello! 24/7 🤖",time:"Now",img:"🤖"},{name:"Mama Naki",last:"Rolex ready 🔥",time:"2:30 PM",img:"🍔"}];
+let statuses=[{name:"Nakato",text:"New dresses 35k only ❤️",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",time:"10 min ago"},{name:"Kampala Shoes",text:"Sneakers sale 65k 🔥",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",time:"1h ago"}];
+let lives=[{cat:"News",user:"@ntv_uganda",title:"News: Kampala Today",views:"12k",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600"},{cat:"Sports",user:"@sports_ug",title:"LIVE: Vipers vs KCCA",views:"8.5k",img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=600"},{cat:"Music",user:"@eddy_live",title:"LIVE Music: Ugandan Hits 🎵",views:"5.2k",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600"}];
 let current=null;
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
 function tab(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.tabs button,.nav button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on')}
 function clearSearch(){document.getElementById('search').value='';renderChats()}
-function renderChats(){let q=(document.getElementById('search').value||'').toLowerCase();let list=chats.filter(c=>c.name.toLowerCase().includes(q)||c.last.toLowerCase().includes(q));document.getElementById('chatList').innerHTML=list.length?list.map(c=>`<div class="card row" onclick="openChat('${c.name}')"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">${c.last} <span class="tick">✓✓</span></div></div><span class="small">${c.time}</span></div>`).join(''):`<div class="card">No chats for "${q}" <button class="btn" onclick="clearSearch()">Show All</button></div>`}
-function renderProducts(){document.getElementById('products').innerHTML=products.map(p=>`<div class="card"><img src="${p.img}" style="width:100%;height:180px;object-fit:cover;border-radius:10px"><div class="row" style="margin-top:8px"><b>${p.name}</b><span style="margin-left:auto;color:#075e54"><b>UGX ${p.price.toLocaleString()}</b></span></div><p class="small">Shop: ${p.shop} • MoMo: ${p.phone}</p><button class="btn" onclick="openChat('${p.shop}')">💬 Chat Seller</button><button class="btn btn2" onclick="buy('${p.name}',${p.price},'${p.phone}')">Buy - Pay Seller via Wallet / MoMo</button></div>`).join('')}
-function renderStatus(){document.getElementById('statusList').innerHTML=statuses.map((s,i)=>`<div class="card row" onclick="viewStatus(${i})"><div class="ava"><img src="${s.img}"></div><div style="flex:1"><b>${s.name}</b><div class="small">${s.time} • Tap to view</div></div><span>👁️</span></div>`).join('')}
-function viewStatus(i){let s=statuses[i];toast(`👁️ Viewing ${s.name} status: ${s.text}`);setTimeout(()=>{if(confirm(s.name+" Status:\n\n"+s.text+"\n\nTap OK to reply"))openChat(s.name)},300)}
-function addStatus(){let t=prompt("Write your status:");if(t){statuses.unshift({name:"You",text:t,img:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600",time:"Just now"});renderStatus();toast('✅ Status posted!')}} 
-function renderCalls(){let list=chats.map(c=>`<div class="card row"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">📞 Voice Call • Today</div></div><button onclick="toast('📞 Calling ${c.name}...')" style="padding:8px;border:none;background:#25d366;border-radius:50%">📞</button><button onclick="toast('📹 Video calling ${c.name}...')" style="padding:8px;border:none;background:#eee;border-radius:50%">📹</button></div>`).join('');document.getElementById('callList').innerHTML=list}
-function renderLive(filter='All'){let list=filter=='All'?lives:lives.filter(l=>l.cat==filter);document.getElementById('liveList').innerHTML=list.map(l=>`<div class="live"><img src="${l.img}"><div class="liveInfo"><span class="pill">● LIVE • ${l.views} watching</span> <span class="pill pill2">${l.cat}</span><h3>${l.user}</h3><p>${l.title}</p><div class="row"><button class="btn" onclick="toast('❤️ Liked ${l.user} Live!')">❤️ Like</button><button class="btn btn2" onclick="toast('💬 Comment sent to ${l.user}')">💬 Comment</button><button class="btn btn3" onclick="toast('🎁 Gift sent!')">🎁 Gift</button></div></div></div>`).join('')}
+function renderChats(){let q=(document.getElementById('search').value||'').toLowerCase();let l=chats.filter(c=>c.name.toLowerCase().includes(q));document.getElementById('chatList').innerHTML=l.map(c=>`<div class="card row" onclick="openChat('${c.name}')"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">${c.last} ✓✓</div></div><span class="small">${c.time}</span></div>`).join('')}
+function renderProducts(){document.getElementById('products').innerHTML=products.map((p,i)=>{let fee=Math.round(p.price*0.05),seller=p.price-fee;return `<div class="card"><img src="${p.img}" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:10px"><div class="row" style="margin-top:8px"><b>${p.name}</b><span style="margin-left:auto;color:#075e54"><b>UGX ${p.price.toLocaleString()}</b></span></div><p class="small">Shop: ${p.shop} • Seller gets UGX ${seller.toLocaleString()} (95%) • CHATUG fee UGX ${fee.toLocaleString()} (5%)</p><p class="small">🛡️ Escrow Protected • ⭐ 4.8 • <span onclick="toast('Seller reported. Our team will check.')" style="color:red;text-decoration:underline">Report Seller</span></p><button class="btn" onclick="openChat('${p.shop}')">💬 Chat Seller</button><button class="btn btn2" onclick="buy(${i})">Buy Now - Escrow Protected</button></div>`}).join('')}
+function renderStatus(){document.getElementById('statusList').innerHTML=statuses.map((s,i)=>`<div class="card row" onclick="viewStatus(${i})"><div class="ava"><img src="${s.img}" loading="lazy"></div><div style="flex:1"><b>${s.name}</b><div class="small">${s.time} • Tap to view</div></div><span>👁️</span></div>`).join('')}
+function renderCalls(){document.getElementById('callList').innerHTML=chats.map(c=>`<div class="card row"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">📞 Voice • Today</div></div><button onclick="toast('📞 Calling ${c.name}...')" style="padding:8px;border:none;background:#25d366;border-radius:50%">📞</button></div>`).join('')}
+function renderLive(f='All'){let l=f=='All'?lives:lives.filter(x=>x.cat==f);document.getElementById('liveList').innerHTML=l.map(x=>`<div class="live"><img src="${x.img}" loading="lazy"><div class="liveInfo"><span class="pill">● LIVE • ${x.views}</span> <span class="pill pill2">${x.cat}</span><h3>${x.user}</h3><p>${x.title}</p><div class="row"><button class="btn" onclick="toast('❤️ Liked!')">❤️ Like</button><button class="btn btn2" onclick="toast('💬 Comment sent')">💬 Comment</button></div></div></div>`).join('')}
 function filterLive(c,el){document.querySelectorAll('.cat button').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderLive(c)}
-function openChat(name){current=name;document.getElementById('chatName').textContent=name+" • Online";document.getElementById('chatView').classList.remove('hide');let box=document.getElementById('chatBox');box.innerHTML=`<div class="msg other">Hello! Welcome to ${name} <span class="tick">✓✓</span></div>`;if(name.includes('Bot'))box.innerHTML+=`<div class="msg bot">🤖 Hi! 24/7 Bot. 1=Products 2=Delivery 3=Wallet 4=Live TV</div>`;window.scrollTo(0,0)}
+function openChat(n){current=n;document.getElementById('chatName').textContent=n+" • Online";document.getElementById('chatView').classList.remove('hide');let b=document.getElementById('chatBox');b.innerHTML=`<div class="msg other">Hello! Welcome to ${n}</div>`;if(n.includes('Bot'))b.innerHTML+=`<div class="msg bot">🤖 Hi! 1=Products 2=Delivery 3=Wallet 4=Live</div>`}
 function closeChat(){document.getElementById('chatView').classList.add('hide')}
-function sendMsg(){let inp=document.getElementById('chatInput');if(!inp.value)return;let box=document.getElementById('chatBox');box.innerHTML+=`<div class="msg me">${inp.value} <span class="tick">✓✓</span></div>`;let txt=inp.value.toLowerCase();inp.value='';document.getElementById('typing').textContent='typing...';setTimeout(()=>{document.getElementById('typing').textContent='';let r="Thanks! Seller will reply soon.";if(txt.includes('1'))r="🤖 Products: Dress 35k, Shoes 65k, Rolex 8k. Which one?";else if(txt.includes('2'))r="🤖 Delivery: Kampala 5k, Wakiso 8k.";else if(txt.includes('3'))r="🤖 Wallet balance: UGX "+balance.toLocaleString()+". Tap Wallet tab to add money.";else if(txt.includes('4'))r="🤖 Live TV: Go to Live tab - News, Sports, Music live now!";else if(current.includes('Bot'))r="🤖 Got it! Forwarded to seller. Type 1 for products.";box.innerHTML+=`<div class="msg bot">${r} <span class='tick'>✓✓</span></div>`;box.scrollTop=9999},900);box.scrollTop=9999}
-function buy(n,pr,ph){if(balance>=pr){balance-=pr;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();toast(`✅ Paid UGX ${pr} for ${n} from Wallet! Seller ${ph} notified.`)}else{toast(`Order ${n} - UGX ${pr}. Pay seller ${ph} via MoMo or Add Money to Wallet first.`)}openChat('CHATUG Bot')}
-function addMoney(){let a=prompt("How much to add to Wallet? (UGX)");if(a){balance+=parseInt(a)||0;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>✅ +UGX ${a} Added • ${new Date().toLocaleTimeString()}</p>`;toast('✅ UGX '+a+' added to Wallet!')}}
-function sendMoney(){let n=prompt("Send to number?");let a=prompt("Amount UGX?");if(n&&a&&balance>=parseInt(a)){balance-=parseInt(a);document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>➡️ -UGX ${a} to ${n}</p>`;toast('✅ Sent UGX '+a+' to '+n)}else toast('Not enough balance or cancelled. Add Money first.')}
-function addProduct(){let s=document.getElementById('sName').value,p=document.getElementById('pName').value,pr=document.getElementById('pPrice').value,ph=document.getElementById('sPhone').value;if(!s||!p||!pr){toast('Fill Shop, Product, Price');return}products.unshift({shop:s,name:p,price:parseInt(pr),phone:ph||'0770000000',img:document.getElementById('pImg').value||'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400'});renderProducts();toast('✅ Product LIVE!');tab('market')}
-renderChats();renderProducts();renderStatus();renderCalls();renderLive();
-</script></body></html><!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHATUG - WhatsApp + Wallet + Live TV</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}body{background:#efeae2;padding-bottom:80px}
-.top{background:#075e54;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
-.tabs{display:flex;background:#075e54;position:sticky;top:52px;z-index:20;overflow-x:auto}.tabs button{flex:1;padding:12px 8px;color:#c8e6c9;background:none;border:none;font-weight:700;white-space:nowrap}.tabs button.on{color:#fff;border-bottom:3px solid #fff}
-.page{display:none}.page.on{display:block}
-.card{background:#fff;margin:8px;border-radius:12px;padding:12px;box-shadow:0 1px 3px #0002}
-.row{display:flex;gap:10px;align-items:center}.ava{width:50px;height:50px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden;border:3px solid #25d366}.ava img{width:100%;height:100%;object-fit:cover}
-.btn{background:#25d366;border:none;padding:11px;border-radius:20px;font-weight:700;width:100%;margin-top:8px}.btn2{background:#075e54;color:#fff}.btn3{background:#000;color:#fff}.btnG{background:#eee}
-input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:7px}
-.chatbox{height:320px;overflow:auto;background:#ece5dd;padding:10px;border-radius:10px}.msg{max-width:82%;padding:8px 10px;border-radius:12px;margin:5px 0;font-size:14px}.me{background:#dcf8c6;margin-left:auto}.other{background:#fff}.bot{background:#fff;border-left:4px solid #25d366}
-.small{font-size:12px;color:#666}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:99}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:30}.nav button{flex:1;padding:10px 2px;border:none;background:none;font-size:11px}.nav button.on{color:#075e54;font-weight:800}
-.live{height:480px;background:#000;color:#fff;position:relative;border-radius:14px;overflow:hidden;margin:8px}.live img{width:100%;height:100%;object-fit:cover}.liveInfo{position:absolute;bottom:0;padding:12px;background:linear-gradient(transparent,#000);width:100%}
-.pill{display:inline-block;background:#ff0050;color:#fff;padding:3px 8px;border-radius:10px;font-size:11px}.pill2{background:#075e54}.hide{display:none}
-.statusRow{display:flex;gap:12px;overflow-x:auto;padding:8px}.sItem{text-align:center;min-width:62px}.sItem .ava{width:60px;height:60px;margin:auto}
-.wallet{background:linear-gradient(135deg,#075e54,#25d366);color:#fff;border-radius:16px;padding:18px;margin:8px}.big{font-size:32px;font-weight:800}
-.cat{display:flex;gap:8px;overflow-x:auto;padding:8px}.cat button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:#fff}.cat button.on{background:#075e54;color:#fff}
-.tick{color:#53bdeb;font-size:11px}
-</style></head>
-<body>
-<div class="top"><div><b>CHATUG 🇺🇬</b><div class="small" style="color:#d0f0d5">WhatsApp • Wallet • Live TV • 24/7 Bot</div></div><span style="background:#25d366;color:#000;padding:5px 10px;border-radius:20px;font-size:12px">● LIVE</span></div>
-<div class="tabs"><button onclick="tab('chats',this)" class="on">Chats</button><button onclick="tab('status',this)">Status</button><button onclick="tab('calls',this)">Calls</button><button onclick="tab('market',this)">Market</button><button onclick="tab('wallet',this)">Wallet</button><button onclick="tab('live',this)">Live TV</button><button onclick="tab('sell',this)">Sell</button></div>
-
-<!-- CHATS -->
-<div id="chats" class="page on">
-<div class="card"><input id="search" placeholder="Search or start new chat..." oninput="renderChats()"><button class="btn btnG" onclick="clearSearch()">❌ Clear Search - Show All Chats</button></div>
-<div id="chatList"></div>
-<div id="chatView" class="card hide"><b id="chatName"></b> <span class="small" id="typing"></span><div id="chatBox" class="chatbox"></div><div class="row"><button onclick="toast('🎤 Hold to record voice note...')" style="width:44px;height:44px;border-radius:50%;border:none;background:#eee;font-size:18px">🎤</button><input id="chatInput" placeholder="Message"><button onclick="sendMsg()" style="width:50px;height:44px;background:#25d366;border:none;border-radius:50%;font-size:20px">➤</button></div><div class="row"><button class="btn btnG" onclick="toast('📷 Camera opened - take photo to send')">📷 Camera</button><button class="btn btnG" onclick="toast('😀 Emoji picker')">😀 Emoji</button></div><button class="btn btnG" onclick="closeChat()">← Back</button></div>
-<div class="card"><b>🤖 CHATUG Bot 24/7</b><p class="small">Type 1 Products, 2 Delivery, 3 Wallet, 4 Live</p><button class="btn" onclick="openChat('CHATUG Bot')">Chat with Bot</button></div>
-</div>
-
-<!-- STATUS LIKE WHATSAPP -->
-<div id="status" class="page"><div class="card row"><div class="ava">👤</div><div style="flex:1"><b>My Status</b><div class="small">Tap to add status</div></div><button onclick="addStatus()" style="padding:8px 12px;border-radius:20px;border:none;background:#25d366;font-weight:700">+ Add</button></div><b style="padding:10px">Recent Updates</b><div id="statusList"></div><div class="card"><b>How Status Works:</b><p class="small">Tap any status to view full-screen like WhatsApp. It disappears after 24h.</p></div></div>
-
-<!-- CALLS -->
-<div id="calls" class="page"><div id="callList"></div><div class="card"><b>Make a Call</b><input id="callNum" placeholder="Enter number 077..."><button class="btn" onclick="toast('📞 Calling '+document.getElementById('callNum').value+' ...')">📞 Call Now</button></div></div>
-
-<!-- MARKET -->
-<div id="market" class="page"><div class="card"><b>🛍️ Market - Sellers Sell Direct</b></div><div id="products"></div></div>
-
-<!-- WALLET -->
-<div id="wallet" class="page">
-<div class="wallet"><div class="small">CHATUG WALLET • UGX</div><div class="big" id="bal">UGX 0</div><div class="small">077XXXXXXX • Brian • Verified</div><div class="row"><button class="btn" onclick="addMoney()">+ Add Money</button><button class="btn btn2" onclick="sendMoney()">Send Money</button></div></div>
-<div class="card"><b>Quick Actions</b><div class="row"><button class="btn btnG" onclick="toast('📺 Buy Airtime - MTN / Airtel')">Airtime</button><button class="btn btnG" onclick="toast('💡 Pay Yaka / Water')">Bills</button></div><div class="row"><button class="btn btnG" onclick="toast('🎟️ Buy Data Bundle')">Data</button><button class="btn btnG" onclick="toast('🎥 Pay for Live Gift')">Gifts</button></div></div>
-<div class="card"><b>History</b><div id="walletHist"><p class="small">No transactions yet. Add money to start.</p></div></div>
-<div class="card"><p class="small"><b>Real Money Note:</b> Wallet is DEMO now. After MTN/Airtel API approval, this wallet will connect to real MoMo. Never put real API keys in this file.</p></div>
-</div>
-
-<!-- LIVE TV -->
-<div id="live" class="page">
-<div class="cat"><button onclick="filterLive('All',this)" class="on">All</button><button onclick="filterLive('News',this)">📰 News</button><button onclick="filterLive('Sports',this)">⚽ Sports</button><button onclick="filterLive('Music',this)">🎵 Music</button><button onclick="filterLive('Live',this)">🎥 Live</button></div>
-<div id="liveList"></div>
-<div class="card"><button class="btn btn3" onclick="toast('🎥 You are LIVE! People can watch you now.')">🎥 Go Live Now</button></div>
-</div>
-
-<!-- SELL -->
-<div id="sell" class="page"><div class="card"><h3>Your Own Shop</h3><input id="sName" placeholder="Shop Name"><input id="sPhone" placeholder="Your MoMo Number"><input id="pName" placeholder="Product Name"><input id="pPrice" placeholder="Price UGX"><input id="pImg" placeholder="Photo Link (optional)"><button class="btn" onclick="addProduct()">Publish Product →</button></div></div>
-
-<div class="nav"><button onclick="tab('chats',this)" class="on">💬<br>Chats</button><button onclick="tab('status',this)">🟢<br>Status</button><button onclick="tab('calls',this)">📞<br>Calls</button><button onclick="tab('market',this)">🛍️<br>Market</button><button onclick="tab('wallet',this)">👛<br>Wallet</button><button onclick="tab('live',this)">📺<br>Live</button></div>
-<div id="toast" class="toast"></div>
-<script>
-let balance=0;let products=[
-{shop:"Nakato Fashion",name:"Ladies Dress",price:35000,phone:"0771234567",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400"},
-{shop:"Kampala Shoes",name:"Sneakers",price:65000,phone:"0709876543",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"},
-{shop:"Fresh Foods UG",name:"Rolex Combo",price:8000,phone:"0785551122",img:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400"}];
-let chats=[
-{name:"Nakato Fashion",last:"Yes dress is available ✅",time:"5:10 PM",img:"👗"},
-{name:"Kampala Shoes",last:"Size 42 is there",time:"4:45 PM",img:"👟"},
-{name:"CHATUG Bot",last:"Hello! I am online 24/7 🤖",time:"Now",img:"🤖"},
-{name:"Mama Naki - Food",last:"Rolex is ready 🔥",time:"2:30 PM",img:"🍔"},
-{name:"Brian - Sports",last:"Man Utd won 2-1!",time:"Yesterday",img:"⚽"}];<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHATUG - WhatsApp + Wallet + Live TV</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}body{background:#efeae2;padding-bottom:80px}
-.top{background:#075e54;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
-.tabs{display:flex;background:#075e54;position:sticky;top:52px;z-index:20;overflow-x:auto}.tabs button{flex:1;padding:12px 8px;color:#c8e6c9;background:none;border:none;font-weight:700;white-space:nowrap}.tabs button.on{color:#fff;border-bottom:3px solid #fff}
-.page{display:none}.page.on{display:block}
-.card{background:#fff;margin:8px;border-radius:12px;padding:12px;box-shadow:0 1px 3px #0002}
-.row{display:flex;gap:10px;align-items:center}.ava{width:50px;height:50px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden;border:3px solid #25d366}.ava img{width:100%;height:100%;object-fit:cover}
-.btn{background:#25d366;border:none;padding:11px;border-radius:20px;font-weight:700;width:100%;margin-top:8px}.btn2{background:#075e54;color:#fff}.btn3{background:#000;color:#fff}.btnG{background:#eee}
-input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:7px}
-.chatbox{height:320px;overflow:auto;background:#ece5dd;padding:10px;border-radius:10px}.msg{max-width:82%;padding:8px 10px;border-radius:12px;margin:5px 0;font-size:14px}.me{background:#dcf8c6;margin-left:auto}.other{background:#fff}.bot{background:#fff;border-left:4px solid #25d366}
-.small{font-size:12px;color:#666}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:99}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:30}.nav button{flex:1;padding:10px 2px;border:none;background:none;font-size:11px}.nav button.on{color:#075e54;font-weight:800}
-.live{height:480px;background:#000;color:#fff;position:relative;border-radius:14px;overflow:hidden;margin:8px}.live img{width:100%;height:100%;object-fit:cover}.liveInfo{position:absolute;bottom:0;padding:12px;background:linear-gradient(transparent,#000);width:100%}
-.pill{display:inline-block;background:#ff0050;color:#fff;padding:3px 8px;border-radius:10px;font-size:11px}.pill2{background:#075e54}.hide{display:none}
-.statusRow{display:flex;gap:12px;overflow-x:auto;padding:8px}.sItem{text-align:center;min-width:62px}.sItem .ava{width:60px;height:60px;margin:auto}
-.wallet{background:linear-gradient(135deg,#075e54,#25d366);color:#fff;border-radius:16px;padding:18px;margin:8px}.big{font-size:32px;font-weight:800}
-.cat{display:flex;gap:8px;overflow-x:auto;padding:8px}.cat button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:#fff}.cat button.on{background:#075e54;color:#fff}
-.tick{color:#53bdeb;font-size:11px}
-</style></head>
-<body>
-<div class="top"><div><b>CHATUG 🇺🇬</b><div class="small" style="color:#d0f0d5">WhatsApp • Wallet • Live TV • 24/7 Bot</div></div><span style="background:#25d366;color:#000;padding:5px 10px;border-radius:20px;font-size:12px">● LIVE</span></div>
-<div class="tabs"><button onclick="tab('chats',this)" class="on">Chats</button><button onclick="tab('status',this)">Status</button><button onclick="tab('calls',this)">Calls</button><button onclick="tab('market',this)">Market</button><button onclick="tab('wallet',this)">Wallet</button><button onclick="tab('live',this)">Live TV</button><button onclick="tab('sell',this)">Sell</button></div>
-
-<!-- CHATS -->
-<div id="chats" class="page on">
-<div class="card"><input id="search" placeholder="Search or start new chat..." oninput="renderChats()"><button class="btn btnG" onclick="clearSearch()">❌ Clear Search - Show All Chats</button></div>
-<div id="chatList"></div>
-<div id="chatView" class="card hide"><b id="chatName"></b> <span class="small" id="typing"></span><div id="chatBox" class="chatbox"></div><div class="row"><button onclick="toast('🎤 Hold to record voice note...')" style="width:44px;height:44px;border-radius:50%;border:none;background:#eee;font-size:18px">🎤</button><input id="chatInput" placeholder="Message"><button onclick="sendMsg()" style="width:50px;height:44px;background:#25d366;border:none;border-radius:50%;font-size:20px">➤</button></div><div class="row"><button class="btn btnG" onclick="toast('📷 Camera opened - take photo to send')">📷 Camera</button><button class="btn btnG" onclick="toast('😀 Emoji picker')">😀 Emoji</button></div><button class="btn btnG" onclick="closeChat()">← Back</button></div>
-<div class="card"><b>🤖 CHATUG Bot 24/7</b><p class="small">Type 1 Products, 2 Delivery, 3 Wallet, 4 Live</p><button class="btn" onclick="openChat('CHATUG Bot')">Chat with Bot</button></div>
-</div>
-
-<!-- STATUS LIKE WHATSAPP -->
-<div id="status" class="page"><div class="card row"><div class="ava">👤</div><div style="flex:1"><b>My Status</b><div class="small">Tap to add status</div></div><button onclick="addStatus()" style="padding:8px 12px;border-radius:20px;border:none;background:#25d366;font-weight:700">+ Add</button></div><b style="padding:10px">Recent Updates</b><div id="statusList"></div><div class="card"><b>How Status Works:</b><p class="small">Tap any status to view full-screen like WhatsApp. It disappears after 24h.</p></div></div>
-
-<!-- CALLS -->
-<div id="calls" class="page"><div id="callList"></div><div class="card"><b>Make a Call</b><input id="callNum" placeholder="Enter number 077..."><button class="btn" onclick="toast('📞 Calling '+document.getElementById('callNum').value+' ...')">📞 Call Now</button></div></div>
-
-<!-- MARKET -->
-<div id="market" class="page"><div class="card"><b>🛍️ Market - Sellers Sell Direct</b></div><div id="products"></div></div>
-
-<!-- WALLET -->
-<div id="wallet" class="page">
-<div class="wallet"><div class="small">CHATUG WALLET • UGX</div><div class="big" id="bal">UGX 0</div><div class="small">077XXXXXXX • Brian • Verified</div><div class="row"><button class="btn" onclick="addMoney()">+ Add Money</button><button class="btn btn2" onclick="sendMoney()">Send Money</button></div></div>
-<div class="card"><b>Quick Actions</b><div class="row"><button class="btn btnG" onclick="toast('📺 Buy Airtime - MTN / Airtel')">Airtime</button><button class="btn btnG" onclick="toast('💡 Pay Yaka / Water')">Bills</button></div><div class="row"><button class="btn btnG" onclick="toast('🎟️ Buy Data Bundle')">Data</button><button class="btn btnG" onclick="toast('🎥 Pay for Live Gift')">Gifts</button></div></div>
-<div class="card"><b>History</b><div id="walletHist"><p class="small">No transactions yet. Add money to start.</p></div></div>
-<div class="card"><p class="small"><b>Real Money Note:</b> Wallet is DEMO now. After MTN/Airtel API approval, this wallet will connect to real MoMo. Never put real API keys in this file.</p></div>
-</div>
-
-<!-- LIVE TV -->
-<div id="live" class="page">
-<div class="cat"><button onclick="filterLive('All',this)" class="on">All</button><button onclick="filterLive('News',this)">📰 News</button><button onclick="filterLive('Sports',this)">⚽ Sports</button><button onclick="filterLive('Music',this)">🎵 Music</button><button onclick="filterLive('Live',this)">🎥 Live</button></div>
-<div id="liveList"></div>
-<div class="card"><button class="btn btn3" onclick="toast('🎥 You are LIVE! People can watch you now.')">🎥 Go Live Now</button></div>
-</div>
-
-<!-- SELL -->
-<div id="sell" class="page"><div class="card"><h3>Your Own Shop</h3><input id="sName" placeholder="Shop Name"><input id="sPhone" placeholder="Your MoMo Number"><input id="pName" placeholder="Product Name"><input id="pPrice" placeholder="Price UGX"><input id="pImg" placeholder="Photo Link (optional)"><button class="btn" onclick="addProduct()">Publish Product →</button></div></div>
-
-<div class="nav"><button onclick="tab('chats',this)" class="on">💬<br>Chats</button><button onclick="tab('status',this)">🟢<br>Status</button><button onclick="tab('calls',this)">📞<br>Calls</button><button onclick="tab('market',this)">🛍️<br>Market</button><button onclick="tab('wallet',this)">👛<br>Wallet</button><button onclick="tab('live',this)">📺<br>Live</button></div>
-<div id="toast" class="toast"></div>
-<script>
-let balance=0;let products=[
-{shop:"Nakato Fashion",name:"Ladies Dress",price:35000,phone:"0771234567",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400"},
-{shop:"Kampala Shoes",name:"Sneakers",price:65000,phone:"0709876543",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"},
-{shop:"Fresh Foods UG",name:"Rolex Combo",price:8000,phone:"0785551122",img:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400"}];
-let chats=[
-{name:"Nakato Fashion",last:"Yes dress is available ✅",time:"5:10 PM",img:"👗"},
-{name:"Kampala Shoes",last:"Size 42 is there",time:"4:45 PM",img:"👟"},
-{name:"CHATUG Bot",last:"Hello! I am online 24/7 🤖",time:"Now",img:"🤖"},
-{name:"Mama Naki - Food",last:"Rolex is ready 🔥",time:"2:30 PM",img:"🍔"},
-{name:"Brian - Sports",last:"Man Utd won 2-1!",time:"Yesterday",img:"⚽"}];
-let statuses=[
-{name:"Nakato",text:"New dresses just arrived! 35k only ❤️",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",time:"10 min ago"},
-{name:"Kampala Shoes",text:"Sneakers sale! 65k 🔥",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",time:"1h ago"},
-{name:"NTV Uganda",text:"Breaking: Kampala traffic update",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600",time:"2h ago"}];
-let lives=[
-{cat:"News",user:"@ntv_uganda",title:"News: Kampala Today - Traffic, Weather",views:"12k",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600"},
-{cat:"Sports",user:"@sports_ug",title:"LIVE: Vipers vs KCCA - 2nd Half!",views:"8.5k",img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=600"},
-{cat:"Music",user:"@eddy_live",title:"LIVE Music: New Ugandan Hits 🎵",views:"5.2k",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600"},
-{cat:"Live",user:"@nakato_live",title:"Selling dresses LIVE - 35k!",views:"1.2k",img:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600"},
-{cat:"News",user:"@bukedde",title:"News in Luganda - Evening Bulletin",views:"9k",img:"https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=600"},
-{cat:"Sports",user:"@manutd_fans",title:"Man Utd vs Arsenal - Watch Party",views:"3k",img:"https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=600"}];
-let current=null;
-function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
-function tab(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.tabs button,.nav button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on')}
-function clearSearch(){document.getElementById('search').value='';renderChats()}
-function renderChats(){let q=(document.getElementById('search').value||'').toLowerCase();let list=chats.filter(c=>c.name.toLowerCase().includes(q)||c.last.toLowerCase().includes(q));document.getElementById('chatList').innerHTML=list.length?list.map(c=>`<div class="card row" onclick="openChat('${c.name}')"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">${c.last} <span class="tick">✓✓</span></div></div><span class="small">${c.time}</span></div>`).join(''):`<div class="card">No chats for "${q}" <button class="btn" onclick="clearSearch()">Show All</button></div>`}
-function renderProducts(){document.getElementById('products').innerHTML=products.map(p=>`<div class="card"><img src="${p.img}" style="width:100%;height:180px;object-fit:cover;border-radius:10px"><div class="row" style="margin-top:8px"><b>${p.name}</b><span style="margin-left:auto;color:#075e54"><b>UGX ${p.price.toLocaleString()}</b></span></div><p class="small">Shop: ${p.shop} • MoMo: ${p.phone}</p><button class="btn" onclick="openChat('${p.shop}')">💬 Chat Seller</button><button class="btn btn2" onclick="buy('${p.name}',${p.price},'${p.phone}')">Buy - Pay Seller via Wallet / MoMo</button></div>`).join('')}
-function renderStatus(){document.getElementById('statusList').innerHTML=statuses.map((s,i)=>`<div class="card row" onclick="viewStatus(${i})"><div class="ava"><img src="${s.img}"></div><div style="flex:1"><b>${s.name}</b><div class="small">${s.time} • Tap to view</div></div><span>👁️</span></div>`).join('')}
-function viewStatus(i){let s=statuses[i];toast(`👁️ Viewing ${s.name} status: ${s.text}`);setTimeout(()=>{if(confirm(s.name+" Status:\n\n"+s.text+"\n\nTap OK to reply"))openChat(s.name)},300)}
-function addStatus(){let t=prompt("Write your status:");if(t){statuses.unshift({name:"You",text:t,img:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600",time:"Just now"});renderStatus();toast('✅ Status posted!')}} 
-function renderCalls(){let list=chats.map(c=>`<div class="card row"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">📞 Voice Call • Today</div></div><button onclick="toast('📞 Calling ${c.name}...')" style="padding:8px;border:none;background:#25d366;border-radius:50%">📞</button><button onclick="toast('📹 Video calling ${c.name}...')" style="padding:8px;border:none;background:#eee;border-radius:50%">📹</button></div>`).join('');document.getElementById('callList').innerHTML=list}
-function renderLive(filter='All'){let list=filter=='All'?lives:lives.filter(l=>l.cat==filter);document.getElementById('liveList').innerHTML=list.map(l=>`<div class="live"><img src="${l.img}"><div class="liveInfo"><span class="pill">● LIVE • ${l.views} watching</span> <span class="pill pill2">${l.cat}</span><h3>${l.user}</h3><p>${l.title}</p><div class="row"><button class="btn" onclick="toast('❤️ Liked ${l.user} Live!')">❤️ Like</button><button class="btn btn2" onclick="toast('💬 Comment sent to ${l.user}')">💬 Comment</button><button class="btn btn3" onclick="toast('🎁 Gift sent!')">🎁 Gift</button></div></div></div>`).join('')}
-function filterLive(c,el){document.querySelectorAll('.cat button').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderLive(c)}
-function openChat(name){current=name;document.getElementById('chatName').textContent=name+" • Online";document.getElementById('chatView').classList.remove('hide');let box=document.getElementById('chatBox');box.innerHTML=`<div class="msg other">Hello! Welcome to ${name} <span class="tick">✓✓</span></div>`;if(name.includes('Bot'))box.innerHTML+=`<div class="msg bot">🤖 Hi! 24/7 Bot. 1=Products 2=Delivery 3=Wallet 4=Live TV</div>`;window.scrollTo(0,0)}
-function closeChat(){document.getElementById('chatView').classList.add('hide')}
-function sendMsg(){let inp=document.getElementById('chatInput');if(!inp.value)return;let box=document.getElementById('chatBox');box.innerHTML+=`<div class="msg me">${inp.value} <span class="tick">✓✓</span></div>`;let txt=inp.value.toLowerCase();inp.value='';document.getElementById('typing').textContent='typing...';setTimeout(()=>{document.getElementById('typing').textContent='';let r="Thanks! Seller will reply soon.";if(txt.includes('1'))r="🤖 Products: Dress 35k, Shoes 65k, Rolex 8k. Which one?";else if(txt.includes('2'))r="🤖 Delivery: Kampala 5k, Wakiso 8k.";else if(txt.includes('3'))r="🤖 Wallet balance: UGX "+balance.toLocaleString()+". Tap Wallet tab to add money.";else if(txt.includes('4'))r="🤖 Live TV: Go to Live tab - News, Sports, Music live now!";else if(current.includes('Bot'))r="🤖 Got it! Forwarded to seller. Type 1 for products.";box.innerHTML+=`<div class="msg bot">${r} <span class='tick'>✓✓</span></div>`;box.scrollTop=9999},900);box.scrollTop=9999}
-function buy(n,pr,ph){if(balance>=pr){balance-=pr;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();toast(`✅ Paid UGX ${pr} for ${n} from Wallet! Seller ${ph} notified.`)}else{toast(`Order ${n} - UGX ${pr}. Pay seller ${ph} via MoMo or Add Money to Wallet first.`)}openChat('CHATUG Bot')}
-function addMoney(){let a=prompt("How much to add to Wallet? (UGX)");if(a){balance+=parseInt(a)||0;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>✅ +UGX ${a} Added • ${new Date().toLocaleTimeString()}</p>`;toast('✅ UGX '+a+' added to Wallet!')}}
-function sendMoney(){let n=prompt("Send to number?");let a=prompt("Amount UGX?");if(n&&a&&balance>=parseInt(a)){balance-=parseInt(a);document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>➡️ -UGX ${a} to ${n}</p>`;toast('✅ Sent UGX '+a+' to '+n)}else toast('Not enough balance or cancelled. Add Money first.')}
-function addProduct(){let s=document.getElementById('sName').value,p=document.getElementById('pName').value,pr=document.getElementById('pPrice').value,ph=document.getElementById('sPhone').value;if(!s||!p||!pr){toast('Fill Shop, Product, Price');return}products.unshift({shop:s,name:p,price:parseInt(pr),phone:ph||'0770000000',img:document.getElementById('pImg').value||'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400'});renderProducts();toast('✅ Product LIVE!');tab('market')}
-renderChats();renderProducts();renderStatus();renderCalls();renderLive();
-</script></body></html><!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHATUG - WhatsApp + Wallet + Live TV</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}body{background:#efeae2;padding-bottom:80px}
-.top{background:#075e54;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
-.tabs{display:flex;background:#075e54;position:sticky;top:52px;z-index:20;overflow-x:auto}.tabs button{flex:1;padding:12px 8px;color:#c8e6c9;background:none;border:none;font-weight:700;white-space:nowrap}.tabs button.on{color:#fff;border-bottom:3px solid #fff}
-.page{display:none}.page.on{display:block}
-.card{background:#fff;margin:8px;border-radius:12px;padding:12px;box-shadow:0 1px 3px #0002}
-.row{display:flex;gap:10px;align-items:center}.ava{width:50px;height:50px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden;border:3px solid #25d366}.ava img{width:100%;height:100%;object-fit:cover}
-.btn{background:#25d366;border:none;padding:11px;border-radius:20px;font-weight:700;width:100%;margin-top:8px}.btn2{background:#075e54;color:#fff}.btn3{background:#000;color:#fff}.btnG{background:#eee}
-input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:7px}
-.chatbox{height:320px;overflow:auto;background:#ece5dd;padding:10px;border-radius:10px}.msg{max-width:82%;padding:8px 10px;border-radius:12px;margin:5px 0;font-size:14px}.me{background:#dcf8c6;margin-left:auto}.other{background:#fff}.bot{background:#fff;border-left:4px solid #25d366}
-.small{font-size:12px;color:#666}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:99}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:30}.nav button{flex:1;padding:10px 2px;border:none;background:none;font-size:11px}.nav button.on{color:#075e54;font-weight:800}
-.live{height:480px;background:#000;color:#fff;position:relative;border-radius:14px;overflow:hidden;margin:8px}.live img{width:100%;height:100%;object-fit:cover}.liveInfo{position:absolute;bottom:0;padding:12px;background:linear-gradient(transparent,#000);width:100%}
-.pill{display:inline-block;background:#ff0050;color:#fff;padding:3px 8px;border-radius:10px;font-size:11px}.pill2{background:#075e54}.hide{display:none}
-.statusRow{display:flex;gap:12px;overflow-x:auto;padding:8px}.sItem{text-align:center;min-width:62px}.sItem .ava{width:60px;height:60px;margin:auto}
-.wallet{background:linear-gradient(135deg,#075e54,#25d366);color:#fff;border-radius:16px;padding:18px;margin:8px}.big{font-size:32px;font-weight:800}
-.cat{display:flex;gap:8px;overflow-x:auto;padding:8px}.cat button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:#fff}.cat button.on{background:#075e54;color:#fff}
-.tick{color:#53bdeb;font-size:11px}
-</style></head>
-<body>
-<div class="top"><div><b>CHATUG 🇺🇬</b><div class="small" style="color:#d0f0d5">WhatsApp • Wallet • Live TV • 24/7 Bot</div></div><span style="background:#25d366;color:#000;padding:5px 10px;border-radius:20px;font-size:12px">● LIVE</span></div>
-<div class="tabs"><button onclick="tab('chats',this)" class="on">Chats</button><button onclick="tab('status',this)">Status</button><button onclick="tab('calls',this)">Calls</button><button onclick="tab('market',this)">Market</button><button onclick="tab('wallet',this)">Wallet</button><button onclick="tab('live',this)">Live TV</button><button onclick="tab('sell',this)">Sell</button></div>
-
-<!-- CHATS -->
-<div id="chats" class="page on">
-<div class="card"><input id="search" placeholder="Search or start new chat..." oninput="renderChats()"><button class="btn btnG" onclick="clearSearch()">❌ Clear Search - Show All Chats</button></div>
-<div id="chatList"></div>
-<div id="chatView" class="card hide"><b id="chatName"></b> <span class="small" id="typing"></span><div id="chatBox" class="chatbox"></div><div class="row"><button onclick="toast('🎤 Hold to record voice note...')" style="width:44px;height:44px;border-radius:50%;border:none;background:#eee;font-size:18px">🎤</button><input id="chatInput" placeholder="Message"><button onclick="sendMsg()" style="width:50px;height:44px;background:#25d366;border:none;border-radius:50%;font-size:20px">➤</button></div><div class="row"><button class="btn btnG" onclick="toast('📷 Camera opened - take photo to send')">📷 Camera</button><button class="btn btnG" onclick="toast('😀 Emoji picker')">😀 Emoji</button></div><button class="btn btnG" onclick="closeChat()">← Back</button></div>
-<div class="card"><b>🤖 CHATUG Bot 24/7</b><p class="small">Type 1 Products, 2 Delivery, 3 Wallet, 4 Live</p><button class="btn" onclick="openChat('CHATUG Bot')">Chat with Bot</button></div>
-</div>
-
-<!-- STATUS LIKE WHATSAPP -->
-<div id="status" class="page"><div class="card row"><div class="ava">👤</div><div style="flex:1"><b>My Status</b><div class="small">Tap to add status</div></div><button onclick="addStatus()" style="padding:8px 12px;border-radius:20px;border:none;background:#25d366;font-weight:700">+ Add</button></div><b style="padding:10px">Recent Updates</b><div id="statusList"></div><div class="card"><b>How Status Works:</b><p class="small">Tap any status to view full-screen like WhatsApp. It disappears after 24h.</p></div></div>
-
-<!-- CALLS -->
-<div id="calls" class="page"><div id="callList"></div><div class="card"><b>Make a Call</b><input id="callNum" placeholder="Enter number 077..."><button class="btn" onclick="toast('📞 Calling '+document.getElementById('callNum').value+' ...')">📞 Call Now</button></div></div>
-
-<!-- MARKET -->
-<div id="market" class="page"><div class="card"><b>🛍️ Market - Sellers Sell Direct</b></div><div id="products"></div></div>
-
-<!-- WALLET -->
-<div id="wallet" class="page">
-<div class="wallet"><div class="small">CHATUG WALLET • UGX</div><div class="big" id="bal">UGX 0</div><div class="small">077XXXXXXX • Brian • Verified</div><div class="row"><button class="btn" onclick="addMoney()">+ Add Money</button><button class="btn btn2" onclick="sendMoney()">Send Money</button></div></div>
-<div class="card"><b>Quick Actions</b><div class="row"><button class="btn btnG" onclick="toast('📺 Buy Airtime - MTN / Airtel')">Airtime</button><button class="btn btnG" onclick="toast('💡 Pay Yaka / Water')">Bills</button></div><div class="row"><button class="btn btnG" onclick="toast('🎟️ Buy Data Bundle')">Data</button><button class="btn btnG" onclick="toast('🎥 Pay for Live Gift')">Gifts</button></div></div>
-<div class="card"><b>History</b><div id="walletHist"><p class="small">No transactions yet. Add money to start.</p></div></div>
-<div class="card"><p class="small"><b>Real Money Note:</b> Wallet is DEMO now. After MTN/Airtel API approval, this wallet will connect to real MoMo. Never put real API keys in this file.</p></div>
-</div>
-
-<!-- LIVE TV -->
-<div id="live" class="page">
-<div class="cat"><button onclick="filterLive('All',this)" class="on">All</button><button onclick="filterLive('News',this)">📰 News</button><button onclick="filterLive('Sports',this)">⚽ Sports</button><button onclick="filterLive('Music',this)">🎵 Music</button><button onclick="filterLive('Live',this)">🎥 Live</button></div>
-<div id="liveList"></div>
-<div class="card"><button class="btn btn3" onclick="toast('🎥 You are LIVE! People can watch you now.')">🎥 Go Live Now</button></div>
-</div>
-
-<!-- SELL -->
-<div id="sell" class="page"><div class="card"><h3>Your Own Shop</h3><input id="sName" placeholder="Shop Name"><input id="sPhone" placeholder="Your MoMo Number"><input id="pName" placeholder="Product Name"><input id="pPrice" placeholder="Price UGX"><input id="pImg" placeholder="Photo Link (optional)"><button class="btn" onclick="addProduct()">Publish Product →</button></div></div>
-
-<div class="nav"><button onclick="tab('chats',this)" class="on">💬<br>Chats</button><button onclick="tab('status',this)">🟢<br>Status</button><button onclick="tab('calls',this)">📞<br>Calls</button><button onclick="tab('market',this)">🛍️<br>Market</button><button onclick="tab('wallet',this)">👛<br>Wallet</button><button onclick="tab('live',this)">📺<br>Live</button></div>
-<div id="toast" class="toast"></div>
-<script>
-let balance=0;let products=[
-{shop:"Nakato Fashion",name:"Ladies Dress",price:35000,phone:"0771234567",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400"},
-{shop:"Kampala Shoes",name:"Sneakers",price:65000,phone:"0709876543",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"},
-{shop:"Fresh Foods UG",name:"Rolex Combo",price:8000,phone:"0785551122",img:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400"}];
-let chats=[
-{name:"Nakato Fashion",last:"Yes dress is available ✅",time:"5:10 PM",img:"👗"},
-{name:"Kampala Shoes",last:"Size 42 is there",time:"4:45 PM",img:"👟"},
-{name:"CHATUG Bot",last:"Hello! I am online 24/7 🤖",time:"Now",img:"🤖"},
-{name:"Mama Naki - Food",last:"Rolex is ready 🔥",time:"2:30 PM",img:"🍔"},
-{name:"Brian - Sports",last:"Man Utd won 2-1!",time:"Yesterday",img:"⚽"}];
-let statuses=[
-{name:"Nakato",text:"New dresses just arrived! 35k only ❤️",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",time:"10 min ago"},
-{name:"Kampala Shoes",text:"Sneakers sale! 65k 🔥",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",time:"1h ago"},
-{name:"NTV Uganda",text:"Breaking: Kampala traffic update",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600",time:"2h ago"}];
-let lives=[
-{cat:"News",user:"@ntv_uganda",title:"News: Kampala Today - Traffic, Weather",views:"12k",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600"},
-{cat:"Sports",user:"@sports_ug",title:"LIVE: Vipers vs KCCA - 2nd Half!",views:"8.5k",img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=600"},
-{cat:"Music",user:"@eddy_live",title:"LIVE Music: New Ugandan Hits 🎵",views:"5.2k",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600"},
-{cat:"Live",user:"@nakato_live",title:"Selling dresses LIVE - 35k!",views:"1.2k",img:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600"},
-{cat:"News",user:"@bukedde",title:"News in Luganda - Evening Bulletin",views:"9k",img:"https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=600"},
-{cat:"Sports",user:"@manutd_fans",title:"Man Utd vs Arsenal - Watch Party",views:"3k",img:"https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=600"}];
-let current=null;
-function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
-function tab(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.tabs button,.nav button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on')}
-function clearSearch(){document.getElementById('search').value='';renderChats()}
-function renderChats(){let q=(document.getElementById('search').value||'').toLowerCase();let list=chats.filter(c=>c.name.toLowerCase().includes(q)||c.last.toLowerCase().includes(q));document.getElementById('chatList').innerHTML=list.length?list.map(c=>`<div class="card row" onclick="openChat('${c.name}')"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">${c.last} <span class="tick">✓✓</span></div></div><span class="small">${c.time}</span></div>`).join(''):`<div class="card">No chats for "${q}" <button class="btn" onclick="clearSearch()">Show All</button></div>`}
-function renderProducts(){document.getElementById('products').innerHTML=products.map(p=>`<div class="card"><img src="${p.img}" style="width:100%;height:180px;object-fit:cover;border-radius:10px"><div class="row" style="margin-top:8px"><b>${p.name}</b><span style="margin-left:auto;color:#075e54"><b>UGX ${p.price.toLocaleString()}</b></span></div><p class="small">Shop: ${p.shop} • MoMo: ${p.phone}</p><button class="btn" onclick="openChat('${p.shop}')">💬 Chat Seller</button><button class="btn btn2" onclick="buy('${p.name}',${p.price},'${p.phone}')">Buy - Pay Seller via Wallet / MoMo</button></div>`).join('')}
-function renderStatus(){document.getElementById('statusList').innerHTML=statuses.map((s,i)=>`<div class="card row" onclick="viewStatus(${i})"><div class="ava"><img src="${s.img}"></div><div style="flex:1"><b>${s.name}</b><div class="small">${s.time} • Tap to view</div></div><span>👁️</span></div>`).join('')}
-function viewStatus(i){let s=statuses[i];toast(`👁️ Viewing ${s.name} status: ${s.text}`);setTimeout(()=>{if(confirm(s.name+" Status:\n\n"+s.text+"\n\nTap OK to reply"))openChat(s.name)},300)}
-function addStatus(){let t=prompt("Write your status:");if(t){statuses.unshift({name:"You",text:t,img:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600",time:"Just now"});renderStatus();toast('✅ Status posted!')}} 
-function renderCalls(){let list=chats.map(c=>`<div class="card row"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">📞 Voice Call • Today</div></div><button onclick="toast('📞 Calling ${c.name}...')" style="padding:8px;border:none;background:#25d366;border-radius:50%">📞</button><button onclick="toast('📹 Video calling ${c.name}...')" style="padding:8px;border:none;background:#eee;border-radius:50%">📹</button></div>`).join('');document.getElementById('callList').innerHTML=list}
-function renderLive(filter='All'){let list=filter=='All'?lives:lives.filter(l=>l.cat==filter);document.getElementById('liveList').innerHTML=list.map(l=>`<div class="live"><img src="${l.img}"><div class="liveInfo"><span class="pill">● LIVE • ${l.views} watching</span> <span class="pill pill2">${l.cat}</span><h3>${l.user}</h3><p>${l.title}</p><div class="row"><button class="btn" onclick="toast('❤️ Liked ${l.user} Live!')">❤️ Like</button><button class="btn btn2" onclick="toast('💬 Comment sent to ${l.user}')">💬 Comment</button><button class="btn btn3" onclick="toast('🎁 Gift sent!')">🎁 Gift</button></div></div></div>`).join('')}
-function filterLive(c,el){document.querySelectorAll('.cat button').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderLive(c)}
-function openChat(name){current=name;document.getElementById('chatName').textContent=name+" • Online";document.getElementById('chatView').classList.remove('hide');let box=document.getElementById('chatBox');box.innerHTML=`<div class="msg other">Hello! Welcome to ${name} <span class="tick">✓✓</span></div>`;if(name.includes('Bot'))box.innerHTML+=`<div class="msg bot">🤖 Hi! 24/7 Bot. 1=Products 2=Delivery 3=Wallet 4=Live TV</div>`;window.scrollTo(0,0)}
-function closeChat(){document.getElementById('chatView').classList.add('hide')}
-function sendMsg(){let inp=document.getElementById('chatInput');if(!inp.value)return;let box=document.getElementById('chatBox');box.innerHTML+=`<div class="msg me">${inp.value} <span class="tick">✓✓</span></div>`;let txt=inp.value.toLowerCase();inp.value='';document.getElementById('typing').textContent='typing...';setTimeout(()=>{document.getElementById('typing').textContent='';let r="Thanks! Seller will reply soon.";if(txt.includes('1'))r="🤖 Products: Dress 35k, Shoes 65k, Rolex 8k. Which one?";else if(txt.includes('2'))r="🤖 Delivery: Kampala 5k, Wakiso 8k.";else if(txt.includes('3'))r="🤖 Wallet balance: UGX "+balance.toLocaleString()+". Tap Wallet tab to add money.";else if(txt.includes('4'))r="🤖 Live TV: Go to Live tab - News, Sports, Music live now!";else if(current.includes('Bot'))r="🤖 Got it! Forwarded to seller. Type 1 for products.";box.innerHTML+=`<div class="msg bot">${r} <span class='tick'>✓✓</span></div>`;box.scrollTop=9999},900);box.scrollTop=9999}
-function buy(n,pr,ph){if(balance>=pr){balance-=pr;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();toast(`✅ Paid UGX ${pr} for ${n} from Wallet! Seller ${ph} notified.`)}else{toast(`Order ${n} - UGX ${pr}. Pay seller ${ph} via MoMo or Add Money to Wallet first.`)}openChat('CHATUG Bot')}
-function addMoney(){let a=prompt("How much to add to Wallet? (UGX)");if(a){balance+=parseInt(a)||0;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>✅ +UGX ${a} Added • ${new Date().toLocaleTimeString()}</p>`;toast('✅ UGX '+a+' added to Wallet!')}}
-function sendMoney(){let n=prompt("Send to number?");let a=prompt("Amount UGX?");if(n&&a&&balance>=parseInt(a)){balance-=parseInt(a);document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>➡️ -UGX ${a} to ${n}</p>`;toast('✅ Sent UGX '+a+' to '+n)}else toast('Not enough balance or cancelled. Add Money first.')}
-function addProduct(){let s=document.getElementById('sName').value,p=document.getElementById('pName').value,pr=document.getElementById('pPrice').value,ph=document.getElementById('sPhone').value;if(!s||!p||!pr){toast('Fill Shop, Product, Price');return}products.unshift({shop:s,name:p,price:parseInt(pr),phone:ph||'0770000000',img:document.getElementById('pImg').value||'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400'});renderProducts();toast('✅ Product LIVE!');tab('market')}
-renderChats();renderProducts();renderStatus();renderCalls();renderLive();
-</script></body></html>
-let statuses=[
-{name:"Nakato",text:"New dresses just arrived! 35k only ❤️",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",time:"10 min ago"},
-{name:"Kampala Shoes",text:"Sneakers sale! 65k 🔥",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",time:"1h ago"},
-{name:"NTV Uganda",text:"Breaking: Kampala traffic update",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600",time:"2h ago"}];
-let lives=[
-{cat:"News",user:"@ntv_uganda",title:"News: Kampala Today - Traffic, Weather",views:"12k",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600"},
-{cat:"Sports",user:"@sports_ug",title:"LIVE: Vipers vs KCCA - 2nd Half!",views:"8.5k",img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=600"},
-{cat:"Music",user:"@eddy_live",title:"LIVE Music: New Ugandan Hits 🎵",views:"5.2k",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600"},
-{cat:"Live",user:"@nakato_live",title:"Selling dresses LIVE - 35k!",views:"1.2k",img:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600"},
-{cat:"News",user:"@bukedde",title:"News in Luganda - Evening Bulletin",views:"9k",img:"https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=600"},
-{cat:"Sports",user:"@manutd_fans",title:"Man Utd vs Arsenal - Watch Party",views:"3k",img:"https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=600"}];
-let current=null;
-function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
-function tab(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.tabs button,.nav button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on')}
-function clearSearch(){document.getElementById('search').value='';renderChats()}
-function renderChats(){let q=(document.getElementById('search').value||'').toLowerCase();let list=chats.filter(c=>c.name.toLowerCase().includes(q)||c.last.toLowerCase().includes(q));document.getElementById('chatList').innerHTML=list.length?list.map(c=>`<div class="card row" onclick="openChat('${c.name}')"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">${c.last} <span class="tick">✓✓</span></div></div><span class="small">${c.time}</span></div>`).join(''):`<div class="card">No chats for "${q}" <button class="btn" onclick="clearSearch()">Show All</button></div>`}
-function renderProducts(){document.getElementById('products').innerHTML=products.map(p=>`<div class="card"><img src="${p.img}" style="width:100%;height:180px;object-fit:cover;border-radius:10px"><div class="row" style="margin-top:8px"><b>${p.name}</b><span style="margin-left:auto;color:#075e54"><b>UGX ${p.price.toLocaleString()}</b></span></div><p class="small">Shop: ${p.shop} • MoMo: ${p.phone}</p><button class="btn" onclick="openChat('${p.shop}')">💬 Chat Seller</button><button class="btn btn2" onclick="buy('${p.name}',${p.price},'${p.phone}')">Buy - Pay Seller via Wallet / MoMo</button></div>`).join('')}
-function renderStatus(){document.getElementById('statusList').innerHTML=statuses.map((s,i)=>`<div class="card row" onclick="viewStatus(${i})"><div class="ava"><img src="${s.img}"></div><div style="flex:1"><b>${s.name}</b><div class="small">${s.time} • Tap to view</div></div><span>👁️</span></div>`).join('')}
-function viewStatus(i){let s=statuses[i];toast(`👁️ Viewing ${s.name} status: ${s.text}`);setTimeout(()=>{if(confirm(s.name+" Status:\n\n"+s.text+"\n\nTap OK to reply"))openChat(s.name)},300)}
-function addStatus(){let t=prompt("Write your status:");if(t){statuses.unshift({name:"You",text:t,img:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600",time:"Just now"});renderStatus();toast('✅ Status posted!')}} 
-function renderCalls(){let list=chats.map(c=>`<div class="card row"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">📞 Voice Call • Today</div></div><button onclick="toast('📞 Calling ${c.name}...')" style="padding:8px;border:none;background:#25d366;border-radius:50%">📞</button><button onclick="toast('📹 Video calling ${c.name}...')" style="padding:8px;border:none;background:#eee;border-radius:50%">📹</button></div>`).join('');document.getElementById('callList').innerHTML=list}
-function renderLive(filter='All'){let list=filter=='All'?lives:lives.filter(l=>l.cat==filter);document.getElementById('liveList').innerHTML=list.map(l=>`<div class="live"><img src="${l.img}"><div class="liveInfo"><span class="pill">● LIVE • ${l.views} watching</span> <span class="pill pill2">${l.cat}</span><h3>${l.user}</h3><p>${l.title}</p><div class="row"><button class="btn" onclick="toast('❤️ Liked ${l.user} Live!')">❤️ Like</button><button class="btn btn2" onclick="toast('💬 Comment sent to ${l.user}')">💬 Comment</button><button class="btn btn3" onclick="toast('🎁 Gift sent!')">🎁 Gift</button></div></div></div>`).join('')}
-function filterLive(c,el){document.querySelectorAll('.cat button').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderLive(c)}
-function openChat(name){current=name;document.getElementById('chatName').textContent=name+" • Online";document.getElementById('chatView').classList.remove('hide');let box=document.getElementById('chatBox');box.innerHTML=`<div class="msg other">Hello! Welcome to ${name} <span class="tick">✓✓</span></div>`;if(name.includes('Bot'))box.innerHTML+=`<div class="msg bot">🤖 Hi! 24/7 Bot. 1=Products 2=Delivery 3=Wallet 4=Live TV</div>`;window.scrollTo(0,0)}
-function closeChat(){document.getElementById('chatView').classList.add('hide')}
-function sendMsg(){let inp=document.getElementById('chatInput');if(!inp.value)return;let box=document.getElementById('chatBox');box.innerHTML+=`<div class="msg me">${inp.value} <span class="tick">✓✓</span></div>`;let txt=inp.value.toLowerCase();inp.value='';document.getElementById('typing').textContent='typing...';setTimeout(()=>{document.getElementById('typing').textContent='';let r="Thanks! Seller will reply soon.";if(txt.includes('1'))r="🤖 Products: Dress 35k, Shoes 65k, Rolex 8k. Which one?";else if(txt.includes('2'))r="🤖 Delivery: Kampala 5k, Wakiso 8k.";else if(txt.includes('3'))r="🤖 Wallet balance: UGX "+balance.toLocaleString()+". Tap Wallet tab to add money.";else if(txt.includes('4'))r="🤖 Live TV: Go to Live tab - News, Sports, Music live now!";else if(current.includes('Bot'))r="🤖 Got it! Forwarded to seller. Type 1 for products.";box.innerHTML+=`<div class="msg bot">${r} <span class='tick'>✓✓</span></div>`;box.scrollTop=9999},900);box.scrollTop=9999}
-function buy(n,pr,ph){if(balance>=pr){balance-=pr;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();toast(`✅ Paid UGX ${pr} for ${n} from Wallet! Seller ${ph} notified.`)}else{toast(`Order ${n} - UGX ${pr}. Pay seller ${ph} via MoMo or Add Money to Wallet first.`)}openChat('CHATUG Bot')}
-function addMoney(){let a=prompt("How much to add to Wallet? (UGX)");if(a){balance+=parseInt(a)||0;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>✅ +UGX ${a} Added • ${new Date().toLocaleTimeString()}</p>`;toast('✅ UGX '+a+' added to Wallet!')}}
-function sendMoney(){let n=prompt("Send to number?");let a=prompt("Amount UGX?");if(n&&a&&balance>=parseInt(a)){balance-=parseInt(a);document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>➡️ -UGX ${a} to ${n}</p>`;toast('✅ Sent UGX '+a+' to '+n)}else toast('Not enough balance or cancelled. Add Money first.')}
-function addProduct(){let s=document.getElementById('sName').value,p=document.getElementById('pName').value,pr=document.getElementById('pPrice').value,ph=document.getElementById('sPhone').value;if(!s||!p||!pr){toast('Fill Shop, Product, Price');return}products.unshift({shop:s,name:p,price:parseInt(pr),phone:ph||'0770000000',img:document.getElementById('pImg').value||'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400'});renderProducts();toast('✅ Product LIVE!');tab('market')}
-renderChats();renderProducts();renderStatus();renderCalls();renderLive();
-</script></body></html>
-ganda",text:"Breaking: Kampala traffic update",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600",time:"2h ago"}];
-let lives=[
-{cat:"News",user:"@ntv_uganda",title:"News: Kampala Today - Traffic, Weather",views:"12k",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600"},
-{cat:"Sports",user:"@sports_ug",title:"LIVE: Vipers vs KCCA - 2nd Half!",views:"8.5k",img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=600"},
-{cat:"Music",user:"@eddy_live",title:"LIVE Music: New Ugandan Hits 🎵",views:"5.2k",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600"},
-{cat:"Live",user:"@nakato_live",title:"Selling dresses LIVE - 35k!",views:"1.2k",img:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600"},
-{cat:"News",user:"@bukedde",title:"News in Luganda - Evening Bulletin",views:"9k",img:"https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=600"},
-{cat:"Sports",user:"@manutd_fans",title:"Man Utd vs Arsenal - Watch Party",views:"3k",img:"https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=600"}];
-let current=null;
-function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
-function tab(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.tabs button,.nav button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on')}
-function clearSearch(){document.getElementById('search').value='';renderChats()}
-function renderChats(){let q=(document.getElementById('search').value||'').toLowerCase();let list=chats.filter(c=>c.name.toLowerCase().includes(q)||c.last.toLowerCase().includes(q));document.getElementById('chatList').innerHTML=list.length?list.map(c=>`<div class="card row" onclick="openChat('${c.name}')"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">${c.last} <span class="tick">✓✓</span></div></div><span class="small">${c.time}</span></div>`).join(''):`<div class="card">No chats for "${q}" <button class="btn" onclick="clearSearch()">Show All</button></div>`}
-function renderProducts(){document.getElementById('products').innerHTML=products.map(p=>`<div class="card"><img src="${p.img}" style="width:100%;height:180px;object-fit:cover;border-radius:10px"><div class="row" style="margin-top:8px"><b>${p.name}</b><span style="margin-left:auto;color:#075e54"><b>UGX ${p.price.toLocaleString()}</b></span></div><p class="small">Shop: ${p.shop} • MoMo: ${p.phone}</p><button class="btn" onclick="openChat('${p.shop}')">💬 Chat Seller</button><button class="btn btn2" onclick="buy('${p.name}',${p.price},'${p.phone}')">Buy - Pay Seller via Wallet / MoMo</button></div>`).join('')}
-function renderStatus(){document.getElementById('statusList').innerHTML=statuses.map((s,i)=>`<div class="card row" onclick="viewStatus(${i})"><div class="ava"><img src="${s.img}"></div><div style="flex:1"><b>${s.name}</b><div class="small">${s.time} • Tap to view</div></div><span>👁️</span></div>`).join('')}
-function viewStatus(i){let s=statuses[i];toast(`👁️ Viewing ${s.name} status: ${s.text}`);setTimeout(()=>{if(confirm(s.name+" Status:\n\n"+s.text+"\n\nTap OK to reply"))openChat(s.name)},300)}
-function addStatus(){let t=prompt("Write your status:");if(t){statuses.unshift({name:"You",text:t,img:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600",time:"Just now"});renderStatus();toast('✅ Status posted!')}} 
-function renderCalls(){let list=chats.map(c=>`<div class="card row"><div class="ava">${c.img}</div><div style="flex:1"><b>${c.name}</b><div class="small">📞 Voice Call • Today</div></div><button onclick="toast('📞 Calling ${c.name}...')" style="padding:8px;border:none;background:#25d366;border-radius:50%">📞</button><button onclick="toast('📹 Video calling ${c.name}...')" style="padding:8px;border:none;background:#eee;border-radius:50%">📹</button></div>`).join('');document.getElementById('callList').innerHTML=list}
-function renderLive(filter='All'){let list=filter=='All'?lives:lives.filter(l=>l.cat==filter);document.getElementById('liveList').innerHTML=list.map(l=>`<div class="live"><img src="${l.img}"><div class="liveInfo"><span class="pill">● LIVE • ${l.views} watching</span> <span class="pill pill2">${l.cat}</span><h3>${l.user}</h3><p>${l.title}</p><div class="row"><button class="btn" onclick="toast('❤️ Liked ${l.user} Live!')">❤️ Like</button><button class="btn btn2" onclick="toast('💬 Comment sent to ${l.user}')">💬 Comment</button><button class="btn btn3" onclick="toast('🎁 Gift sent!')">🎁 Gift</button></div></div></div>`).join('')}
-function filterLive(c,el){document.querySelectorAll('.cat button').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderLive(c)}
-function openChat(name){current=name;document.getElementById('chatName').textContent=name+" • Online";document.getElementById('chatView').classList.remove('hide');let box=document.getElementById('chatBox');box.innerHTML=`<div class="msg other">Hello! Welcome to ${name} <span class="tick">✓✓</span></div>`;if(name.includes('Bot'))box.innerHTML+=`<div class="msg bot">🤖 Hi! 24/7 Bot. 1=Products 2=Delivery 3=Wallet 4=Live TV</div>`;window.scrollTo(0,0)}
-function closeChat(){document.getElementById('chatView').classList.add('hide')}
-function sendMsg(){let inp=document.getElementById('chatInput');if(!inp.value)return;let box=document.getElementById('chatBox');box.innerHTML+=`<div class="msg me">${inp.value} <span class="tick">✓✓</span></div>`;let txt=inp.value.toLowerCase();inp.value='';document.getElementById('typing').textContent='typing...';setTimeout(()=>{document.getElementById('typing').textContent='';let r="Thanks! Seller will reply soon.";if(txt.includes('1'))r="🤖 Products: Dress 35k, Shoes 65k, Rolex 8k. Which one?";else if(txt.includes('2'))r="🤖 Delivery: Kampala 5k, Wakiso 8k.";else if(txt.includes('3'))r="🤖 Wallet balance: UGX "+balance.toLocaleString()+". Tap Wallet tab to add money.";else if(txt.includes('4'))r="🤖 Live TV: Go to Live tab - News, Sports, Music live now!";else if(current.includes('Bot'))r="🤖 Got it! Forwarded to seller. Type 1 for products.";box.innerHTML+=`<div class="msg bot">${r} <span class='tick'>✓✓</span></div>`;box.scrollTop=9999},900);box.scrollTop=9999}
-function buy(n,pr,ph){if(balance>=pr){balance-=pr;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();toast(`✅ Paid UGX ${pr} for ${n} from Wallet! Seller ${ph} notified.`)}else{toast(`Order ${n} - UGX ${pr}. Pay seller ${ph} via MoMo or Add Money to Wallet first.`)}openChat('CHATUG Bot')}
-function addMoney(){let a=prompt("How much to add to Wallet? (UGX)");if(a){balance+=parseInt(a)||0;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>✅ +UGX ${a} Added • ${new Date().toLocaleTimeString()}</p>`;toast('✅ UGX '+a+' added to Wallet!')}}
-function sendMoney(){let n=prompt("Send to number?");let a=prompt("Amount UGX?");if(n&&a&&balance>=parseInt(a)){balance-=parseInt(a);document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>➡️ -UGX ${a} to ${n}</p>`;toast('✅ Sent UGX '+a+' to '+n)}else toast('Not enough balance or cancelled. Add Money first.')}
-function addProduct(){let s=document.getElementById('sName').value,p=document.getElementById('pName').value,pr=document.getElementById('pPrice').value,ph=document.getElementById('sPhone').value;if(!s||!p||!pr){toast('Fill Shop, Product, Price');return}products.unshift({shop:s,name:p,price:parseInt(pr),phone:ph||'0770000000',img:document.getElementById('pImg').value||'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400'});renderProducts();toast('✅ Product LIVE!');tab('market')}
+function sendMsg(){let inp=document.getElementById('chatInput');if(!inp.value)return;let b=document.getElementById('chatBox');b.innerHTML+=`<div class="msg me">${inp.value} ✓✓</div>`;let t=inp.value.toLowerCase();inp.value='';setTimeout(()=>{let r="Thanks! Seller will reply.";if(t.includes('1'))r="🤖 Products: Dress 35k, Shoes 65k.";else if(t.includes('2'))r="🤖 Delivery Kampala 5k, Wakiso 8k.";else if(t.includes('3'))r="🤖 Wallet: UGX "+balance.toLocaleString();else if(t.includes('4'))r="🤖 Live TV is on Live tab.";b.innerHTML+=`<div class="msg bot">${r}</div>`;b.scrollTop=9999},800);b.scrollTop=9999}
+function buy(i){let p=products[i];let fee=Math.round(p.price*0.05);showModal('buy');document.getElementById('mTitle').textContent='Confirm Order';document.getElementById('mText').textContent=`${p.name} - UGX ${p.price.toLocaleString()}`;document.getElementById('mBody').innerHTML=`<p class="small">Seller gets UGX ${(p.price-fee).toLocaleString()} (95%)<br>CHATUG fee UGX ${fee.toLocaleString()} (5%)<br>🛡️ Money held in Escrow until you confirm delivery. Order ID: CH-${Date.now().toString().slice(-6)}</p>`;pendingStatus=i}
+function viewStatus(i){pendingStatus=i;showModal('statusView');document.getElementById('mTitle').textContent=statuses[i].name+" • Status";document.getElementById('mText').textContent=statuses[i].text;document.getElementById('mBody').innerHTML=`<img src="${statuses[i].img}" style="width:100%;border-radius:10px;margin-top:8px">`}
+function showModal(type){modalType=type;document.getElementById('modal').classList.add('on');if(type=='add'){document.getElementById('mTitle').textContent='Add Money to Wallet';document.getElementById('mText').textContent='Enter amount';document.getElementById('mBody').innerHTML=`<input id="modalInput" placeholder="Amount UGX e.g 20000" type="number">`}if(type=='send'){document.getElementById('mTitle').textContent='Send Money';document.getElementById('mText').textContent='Send to friend';document.getElementById('mBody').innerHTML=`<input id="modalInput2" placeholder="Number 077..."><input id="modalInput" placeholder="Amount UGX" type="number">`}if(type=='status'){document.getElementById('mTitle').textContent='New Status';document.getElementById('mText').textContent='Write your status';document.getElementById('mBody').innerHTML=`<input id="modalInput" placeholder="What is happening?">`}}
+function closeModal(){document.getElementById('modal').classList.remove('on')}
+function modalOk(){if(modalType=='add'){let v=parseInt(document.getElementById('modalInput').value||0);if(v>0){balance+=v;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>✅ +UGX ${v} Added</p>`;toast('✅ Added UGX '+v)}}if(modalType=='send'){let v=parseInt(document.getElementById('modalInput').value||0);let n=document.getElementById('modalInput2').value;if(v>0&&balance>=v){balance-=v;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();toast('✅ Sent UGX '+v+' to '+n)}else toast('Not enough balance')}if(modalType=='status'){let v=document.getElementById('modalInput').value;if(v){statuses.unshift({name:"You",text:v,img:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600",time:"Just now"});renderStatus();toast('✅ Status posted!')}}if(modalType=='buy'){let p=products[pendingStatus];let fee=Math.round(p.price*0.05);if(balance>=p.price){balance-=p.price;ceo+=fee;document.getElementById('bal').textContent='UGX '+balance.toLocaleString();document.getElementById('ceoEarn').textContent='UGX '+ceo.toLocaleString();document.getElementById('walletHist').innerHTML+=`<p>🛒 ${p.name} -UGX ${p.price} (Escrow)</p>`;toast('✅ Order placed! Escrow protected. Seller will deliver.')}else toast('Add Money to Wallet first, or pay seller direct via MoMo.')}if(modalType=='statusView'){openChat(statuses[pendingStatus].name)}closeModal()}
+function addProduct(){let s=document.getElementById('sName').value,p=document.getElementById('pName').value,pr=document.getElementById('pPrice').value,ph=document.getElementById('sPhone').value;if(!s||!p||!pr){toast('Fill Shop, Product, Price');return}products.unshift({shop:s,name:p,price:parseInt(pr),phone:ph,img:'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400'});renderProducts();toast('✅ Product LIVE! You keep 95%');tab('market')}
 renderChats();renderProducts();renderStatus();renderCalls();renderLive();
 </script></body></html>
