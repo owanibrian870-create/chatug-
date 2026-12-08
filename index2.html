@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHATUG - Modern Marketplace</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:'Segoe UI',Arial;background:#F8F7FF;color:#1A1A1A;padding-bottom:80px}
+.top{background:linear-gradient(135deg,#6D28D9,#DB2777,#F97316);color:#fff;padding:16px 14px 12px;text-align:center;border-radius:0 0 24px 24px;box-shadow:0 4px 20px #7C3AED33}
+.top b{font-size:24px;letter-spacing:1px} .search{background:#fff;border-radius:20px;padding:10px 14px;margin:10px 0 0;color:#888;display:flex;gap:8px}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:12px 10px}
+.story{text-align:center;min-width:68px}.story img{width:64px;height:64px;border-radius:50%;border:3px solid #F97316;padding:2px;object-fit:cover;background:#fff}
+.card{background:#fff;margin:10px 12px;border-radius:20px;overflow:hidden;box-shadow:0 4px 16px #0000000D}
+.card img.main{width:100%;height:280px;object-fit:cover}
+.pad{padding:14px}
+.btn{padding:11px 16px;border:0;border-radius:24px;color:#fff;font-weight:700;cursor:pointer}
+.orange{background:#F97316}.green{background:#00A884}.purple{background:#7C3AED}.pink{background:#EC4899}.blue{background:#2563EB}.grey{background:#E5E7EB;color:#333}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1.5px solid #E5E7EB;border-radius:14px;background:#F9FAFB}
+.previewBox{border:2px dashed #C4B5FD;border-radius:16px;padding:10px;text-align:center;background:#F5F3FF;margin:8px 0}
+.previewBox img{width:100%;max-height:300px;object-fit:cover;border-radius:14px}
+.previewBox:empty{display:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;position:sticky;top:0;background:#F8F7FF;z-index:5}
+.tabs button{padding:10px 16px;border:0;border-radius:20px;background:#fff;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px #0001}
+.tabs button.active{background:#1A1A1A;color:#fff}
+.bubble{padding:10px 14px;border-radius:18px;margin:6px;max-width:82%;font-size:15px}
+.me{background:#D9FDD3;margin-left:auto} .other{background:#fff;box-shadow:0 1px 4px #0001}
+.friend{display:flex;align-items:center;gap:12px;padding:12px}
+.friend img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 6px;border-top:1px solid #eee;z-index:20}
+.bottom button{border:0;background:none;font-size:22px}
+.bottom button.active{transform:scale(1.2)}
+.hidden{display:none}
+.badge{background:#F97316;color:#fff;font-size:11px;padding:2px 7px;border-radius:10px}
+.price{font-size:20px;font-weight:800;color:#111}
+</style>
+</head>
+<body>
+
+<div class="top"><b>💜 CHATUG</b><div style="font-size:12px;opacity:.9">Feed • Market • Chat • Live • Status • News</div><div class="search">🔍 Search products, friends, news... Bweyale, Gulu, Kampala</div></div>
+
+<div id="auth" class="card"><div class="pad"><h2 style="margin:0">Welcome back 👋</h2><p>Register Once / Login Always</p>
+<input id="phone" placeholder="📱 Phone e.g. 0777461051"><input id="pass" type="password" placeholder="🔒 Password e.g. Chatug2026"><input id="name" placeholder="👤 Your Name">
+<button class="btn purple" style="width:100%" onclick="login()">LOGIN</button><br><br><button class="btn green" style="width:100%" onclick="register()">REGISTER ONCE</button><p id="authMsg"></p><p style="font-size:13px;color:#666">Admin: 0777461051 / Chatug2026 = Sees Dashboard Only</p></div></div>
+
+<div id="app" class="hidden">
+<div class="stories" id="stories"></div>
+
+<div class="tabs">
+<button id="tHome" class="active" onclick="show('home')">🏠 Feed</button><button onclick="show('market')">🛍️ Market</button><button onclick="show('chat')">💬 Chat</button><button onclick="show('friends')">👥 Friends</button><button onclick="show('status')">🟢 Status</button><button onclick="show('live')">📺 Live</button>
+</div>
+
+<div id="adminBox" class="card hidden"><div class="pad" style="border:2px solid #FACC15;border-radius:16px">
+<h3>👑 ADMIN DASHBOARD - ONLY YOU</h3><p>Balance: <b>450,000 UGX</b> | Escrow: 90,000 | Users: 128 | Orders: 45</p>
+<input id="wAmt" placeholder="Amount to withdraw"><select id="wTo"><option>MTN MoMo 0777461051</option><option>Airtel Money</option></select>
+<button class="btn green" onclick="withdraw()">WITHDRAW TO MOMO / AIRTEL</button> <button class="btn purple" onclick="changeNum()">Change MoMo (via owanibrian870@gmail.com)</button><p id="wMsg"></p></div></div>
+
+<!-- HOME -->
+<div id="home">
+<div class="card"><div class="pad"><h3 style="margin:0">✍️ Create Post</h3><p style="color:#666;font-size:13px">Photo appears below BEFORE you post. Check it, then Post.</p>
+<input id="postText" placeholder="What's happening in Bweyale?">
+<label style="font-size:13px;color:#7C3AED;font-weight:700">📸 CHOOSE PHOTO → PREVIEW BELOW</label>
+<input type="file" id="postPhoto" accept="image/*" onchange="previewPhoto(this,'postPreview')">
+<div id="postPreview" class="previewBox"></div>
+<button class="btn pink" style="width:100%" onclick="postFeed()">POST TO FEED</button><p id="postMsg"></p></div></div>
+<div id="feedList"></div>
+</div>
+
+<!-- MARKET -->
+<div id="market" class="hidden">
+<div class="card"><div class="pad"><h3 style="margin:0">🛍️ Sell Your Product</h3><p style="color:#666;font-size:13px">Choose photo → See preview → Then Sell. Photo shows before posting.</p>
+<input id="pTitle" placeholder="Product e.g. Samsung"><input id="pPrice" placeholder="Price UGX e.g. 2000000"><input id="pLoc" placeholder="Location e.g. Bweyale">
+<label style="font-size:13px;color:#7C3AED;font-weight:700">📸 CHOOSE PRODUCT PHOTO → PREVIEW</label>
+<input type="file" id="pFile" accept="image/*" onchange="previewPhoto(this,'pPreview')">
+<div id="pPreview" class="previewBox"></div>
+<button class="btn green" style="width:100%" onclick="sell()">+ SELL • POST WITH PHOTO</button><p id="sellMsg"></p></div></div>
+<div class="card"><div class="pad"><button class="btn purple" onclick="filterCat('All')">All</button> <button class="btn orange" onclick="filterCat('Shoes')">Shoes</button> <button class="btn blue" onclick="filterCat('Food')">Food</button> <button class="btn pink" onclick="filterCat('Phones')">Phones</button></div></div>
+<div id="marketList"></div>
+<div class="card"><div class="pad"><h3>📍 Live Map - GPS + Satellite</h3><div style="height:170px;background:url('https://images.unsplash.com/photo-1524661135-423995f22d0b?w=800') center/cover;border-radius:14px;display:flex;align-items:end;padding:10px"><button class="btn green" onclick="openMap()">🛰️ OPEN SATELLITE MAP</button></div><p id="gpsText">GPS: Tap to detect Bweyale / Gulu</p><button class="btn blue" onclick="getGPS()">📍 GET MY GPS</button></div></div>
+</div>
+
+<!-- CHAT -->
+<div id="chat" class="hidden"><div class="card"><div class="pad"><h3>💬 Chats - WhatsApp Style</h3></div></div><div id="chatList"></div>
+<div class="card"><div class="pad"><div id="chatBox"></div>
+<label style="font-size:13px;color:#7C3AED;font-weight:700">📸 Send photo in chat → Preview before sending</label>
+<input type="file" accept="image/*" onchange="previewPhoto(this,'chatPreview')"><div id="chatPreview" class="previewBox"></div>
+<input id="chatInput" placeholder="Type message... Bargain here"><button class="btn green" style="width:100%" onclick="sendChat()">SEND ➤</button><br><br><button class="btn orange" style="width:100%" onclick="bargainInChat()">💰 MAKE BARGAIN OFFER</button></div></div></div>
+
+<!-- FRIENDS -->
+<div id="friends" class="hidden"><div class="card"><div class="pad"><h3>👥 Friends - Facebook Style</h3><input id="fPhone" placeholder="Friend Phone / Name"><button class="btn purple" onclick="addFriend()">+ ADD FRIEND</button><p id="fMsg"></p></div></div><div id="friendsList"></div></div>
+
+<!-- STATUS -->
+<div id="status" class="hidden"><div class="card"><div class="pad"><h3>🟢 Status - WhatsApp Style</h3><input id="statusText" placeholder="Status text...">
+<label style="font-size:13px;color:#7C3AED;font-weight:700">📸 CHOOSE STATUS PHOTO → PREVIEW</label>
+<input type="file" id="statusPhoto" accept="image/*" onchange="previewPhoto(this,'statusPreview')"><div id="statusPreview" class="previewBox"></div>
+<button class="btn pink" style="width:100%" onclick="postStatus()">POST STATUS</button></div></div><div id="statusList"></div></div>
+
+<!-- LIVE -->
+<div id="live" class="hidden"><div class="card"><div class="pad"><h3>📺 Go Live + News + Sports</h3><div style="background:#111;color:#fff;padding:16px;border-radius:14px;text-align:center">🔴 LIVE • CHATUG LIVE<br><span style="font-size:36px">🎥</span><br>Seller showing shoes • Viewers: 128</div><br><button class="btn pink" onclick="goLive()">🔴 GO LIVE</button> <button class="btn blue" onclick="watchLive()">👀 WATCH LIVE</button><p id="liveMsg"></p><hr><p>⚽ <b>SPORTS:</b> Cranes 2-1 Kenya • Arsenal 3-0 Chelsea • Vipers win</p><p>📰 <b>NEWS:</b> Bweyale Market new stalls • Rain in Gulu</p><button class="btn purple" onclick="refreshNews()">🔄 REFRESH NEWS + SPORTS</button></div></div></div>
+
+</div>
+
+<div class="bottom"><button class="active" onclick="show('home')">🏠</button><button onclick="show('market')">🛍️</button><button onclick="show('chat')">💬</button><button onclick="show('friends')">👥</button><button onclick="show('status')">🟢</button></div>
+
+<script>
+let tempPhoto='';
+function previewPhoto(input,boxId){
+  let file=input.files[0]; if(!file) return;
+  let reader=new FileReader();
+  reader.onload=function(e){ tempPhoto=e.target.result;
+    document.getElementById(boxId).innerHTML=`<p style="font-weight:700;color:#111">👀 PREVIEW - This is how it will look:</p><img src="${tempPhoto}"><br><button class="btn grey" onclick="clearPreview('${boxId}')">❌ Remove Photo / Choose Another</button><p style="color:green;font-size:13px">✅ Photo ready - Now tap POST / SELL below</p>`;
+  }; reader.readAsDataURL(file);
+}
+function clearPreview(id){document.getElementById(id).innerHTML='';tempPhoto='';}
+let products=[
+{title:"Shoes - Nike Air",price:80000,loc:"Bweyale - Gulu",seller:"Brian",cat:"Shoes",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800"},
+{title:"Rolex - Fresh",price:15000,loc:"Bweyale Market",seller:"Sarah",cat:"Food",img:"https://images.unsplash.com/photo-1521305916504-4a1121188589?w=800"},
+{title:"Phone - Samsung",price:300000,loc:"Kampala - Worldwide DHL",seller:"Moses",cat:"Phones",img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800"},
+{title:"Dress - African",price:65000,loc:"Gulu Town",seller:"Amina",cat:"Clothes",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800"},
+];
+let feedPosts=[{name:"Brian",verified:true,text:"Welcome to CHATUG! Post, Sell, Bargain, Chat, Live!",img:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800",likes:128}];
+let statuses=[{name:"Brian",text:"New Shoes Arrived! 80k only",views:45,img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"}];
+let chats=[{name:"Sarah - Rolex Seller",img:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200",last:"Rolex still available? 12,000?"}];
+let friends=[{name:"Sarah Nakato",loc:"Bweyale",img:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200"}];
+
+function show(id){['home','market','chat','friends','status','live'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');window.scrollTo(0,0);}
+function login(){let ph=document.getElementById('phone').value;let pw=document.getElementById('pass').value;if(!ph||!pw){document.getElementById('authMsg').innerText='Enter Phone + Password';return;}document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');if(ph==='0777461051'&&pw==='Chatug2026')document.getElementById('adminBox').classList.remove('hidden');renderAll();}
+function register(){document.getElementById('authMsg').innerText='Registered! Now tap LOGIN.';}
+function renderAll(){renderStories();renderFeed();renderMarket();renderChats();renderFriends();renderStatus();}
+function renderStories(){let h=`<div class="story"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200"><br>You</div>`;statuses.forEach(s=>h+=`<div class="story"><img src="${s.img}"><br>${s.name}</div>`);document.getElementById('stories').innerHTML=h;}
+function renderFeed(){let h='';feedPosts.forEach(p=>{h+=`<div class="card"><div class="pad"><b>${p.name}</b> <span class="badge">✓ Verified</span><p>${p.text}</p></div><img class="main" src="${p.img}"><div class="pad"><button class="btn pink" onclick="this.innerText='❤️ Liked!'">❤️ ${p.likes}</button> <button class="btn grey">💬 Comment</button> <button class="btn grey">↗ Share</button></div></div>`});document.getElementById('feedList').innerHTML=h;}
+function renderMarket(f='All'){let h='';products.filter(p=>f==='All'||p.cat===f).forEach((p,i)=>{h+=`<div class="card"><img class="main" src="${p.img}"><div class="pad"><b>${p.title}</b> <span class="badge">In Stock</span><br><span class="price">${p.price} UGX</span><br>📍 ${p.loc} • Seller: ${p.seller} ⭐ 4.9<br><br><button class="btn orange" onclick="bargain(${i})">💰 BARGAIN</button> <button class="btn green" onclick="pay(${i})">PAY IN APP</button> <button class="btn blue" onclick="chatSeller('${p.seller}')">💬 CHAT</button><p id="m${i}"></p></div></div>`});document.getElementById('marketList').innerHTML=h;}
+function filterCat(c){renderMarket(c);}
+function bargain(i){let o=prompt('Bargain for '+products[i].title+' - Offer UGX:');if(o)document.getElementById('m'+i).innerText='You offered '+o+' - Seller replies in Chat. If accepted, tap PAY IN APP.';}
+function pay(i){document.getElementById('m'+i).innerText='PAY IN APP: '+(products[i].price+10000)+' UGX (Product + Delivery). Held in Escrow. Tap Received to release.';}
+function sell(){let t=document.getElementById('pTitle').value||'New Product';let pr=document.getElementById('pPrice').value||'50000';let loc=document.getElementById('pLoc').value||'Bweyale';let img=tempPhoto||'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800';products.unshift({title:t,price:pr,loc:loc,seller:'You',cat:'All',img:img});document.getElementById('sellMsg').innerText='✅ Posted! Photo + Price + Location now in Market.';tempPhoto='';document.getElementById('pPreview').innerHTML='';renderMarket();show('market');}
+function postFeed(){let t=document.getElementById('postText').value||'New Post';let img=tempPhoto||'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800';feedPosts.unshift({name:'You',verified:false,text:t,img:img,likes:0});document.getElementById('postMsg').innerText='✅ Posted to Feed with photo preview!';tempPhoto='';document.getElementById('postPreview').innerHTML='';renderFeed();}
+function renderChats(){let h='';chats.forEach(c=>{h+=`<div class="card friend"><img src="${c.img}"><div><b>${c.name}</b><br>${c.last}</div></div>`});document.getElementById('chatList').innerHTML=h;document.getElement
