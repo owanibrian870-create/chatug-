@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHATUG V55 WHATSAPP CHATS</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#eef2f5}
+header{background:#075e54;color:#fff;padding:12px;text-align:center;position:sticky;top:0;z-index:10}
+.tabs{display:flex;background:#fff;overflow:auto;position:sticky;top:48px;z-index:9}
+.tabs button{flex:1;padding:12px;border:0;background:#fff;font-weight:700;white-space:nowrap}
+.tabs button.active{border-bottom:3px solid #25d366;color:#075e54}
+#ownerBtn{display:none!important;background:#fff3cd!important}body.is-owner #ownerBtn{display:block!important}
+.page{display:none;padding:12px;padding-bottom:90px}.page.active{display:block}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
+input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+.btn{background:#25d366;border:0;padding:12px;border-radius:10px;font-weight:800;width:100%}
+.btn2{background:#075e54;color:#fff;border:0;padding:10px;border-radius:10px}
+.btnY{background:#ffc107;border:0;padding:10px;border-radius:10px;font-weight:800}
+.del{background:#ff3b30;color:#fff;border:0;padding:7px 10px;border-radius:8px}
+.small{font-size:12px;color:#666}.price{color:#075e54;font-weight:800}
+img{width:100%;border-radius:10px;max-height:320px;object-fit:cover}
+.hideForOwner{display:block}body.is-owner .hideForOwner{display:none!important}
+.full{position:fixed;inset:0;background:#ece5dd;z-index:100;display:none;flex-direction:column}
+.full.open{display:flex}
+/* WHATSAPP CHAT HEADER */
+.waHead{background:#075e54;color:#fff;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.waHead .avatar{width:40px;height:40px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.waHead .name{flex:1;line-height:1.2}.iconBtn{background:transparent;border:0;color:#fff;font-size:22px;padding:6px}
+.chatBox{flex:1;overflow:auto;padding:10px;background:#ece5dd;background-image:url('https://i.imgur.com/3ZQ3ZQ3.png')}
+.bubble{max-width:82%;padding:9px 12px;border-radius:12px;margin:6px 0;background:#fff;box-shadow:0 1px 1px #0002}
+.me{margin-left:auto;background:#dcf8c6}
+.chatInput{display:flex;gap:6px;padding:8px;background:#fff;align-items:center}.chatInput input{flex:1}
+.micBtn{background:#25d366;color:#fff;border:0;width:46px;height:46px;border-radius:50%;font-size:20px;flex-shrink:0}
+.micBtn.rec{background:#ff3b30;animation:pulse 1s infinite}@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+/* VIDEO CALL FULL SCREEN LIKE WHATSAPP */
+.callFull{position:fixed;inset:0;background:#000;z-index:200;display:none;flex-direction:column}
+.callFull.open{display:flex}
+#remoteVideo{flex:1;width:100%;object-fit:cover;background:#111}
+#localVideo{position:absolute;top:70px;right:12px;width:130px;height:190px;object-fit:cover;border-radius:12px;border:2px solid #fff;z-index:5;background:#222}
+.callTop{position:absolute;top:0;left:0;right:0;padding:14px;color:#fff;text-align:center;z-index:6;background:linear-gradient(#000a,transparent)}
+.callControls{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:14px;z-index:6}
+.callBtn{width:58px;height:58px;border-radius:50%;border:0;font-size:22px;color:#fff}
+#map{height:380px;border-radius:12px;z-index:1}
+.bargainBox{background:#fff3cd;border:2px solid #ffc107;border-radius:10px;padding:10px;margin-top:8px}
+.videoGrid{display:flex;flex-wrap:wrap;gap:8px}.videoGrid video{width:48%;background:#000;border-radius:10px;height:160px;object-fit:cover}
+.friend{display:flex;justify-content:space-between;align-items:center}
+.avatar{width:42px;height:42px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+</style></head>
+<body>
+<header><b>CHATUG V55</b><div id="who" class="small" style="color:#d4ffdf">WhatsApp Chats • Video + Voice + Voice Mail</div></header>
+<div class="tabs">
+<button data-p="feed" class="active">Feed</button><button data-p="market">Market</button><button data-p="ads">📢 Ads</button><button data-p="status">Status</button><button data-p="chats">💬 Chats</button><button data-p="friends">👥 Friends</button><button data-p="learn">📚 Learn</button><button data-p="apply">📝 Apply</button><button data-p="map">🗺️ Map</button><button data-p="news">📰 News/Sports</button><button data-p="calls">📞 Calls</button><button id="ownerBtn" data-p="owner">👑 Owner</button>
+</div>
+
+<div id="feed" class="page active"><div class="card hideForOwner"><b>Post Feed + Photo</b><textarea id="feedText" placeholder="What's happening?"></textarea><input type="file" id="feedPhoto" accept="image/*"><button class="btn" onclick="postFeed()">Post</button></div><div id="feedList"></div></div>
+<div id="market" class="page"><div class="card hideForOwner"><b>Sell Product + Photo + GPS</b><input id="mTitle" placeholder="Product name e.g Samsung Galaxy"><input id="mPrice" placeholder="Price UGX" type="number"><input id="mLoc" placeholder="Location e.g Bweyale"><input type="file" id="mPhoto" accept="image/*"><button class="btn" onclick="postMarket()">Publish Product + Photo</button></div><div id="marketList"></div></div>
+<div id="ads" class="page"><div class="card hideForOwner"><b>Publish Advert + Photo</b><input id="aTitle" placeholder="Title"><input id="aPrice" placeholder="Price UGX" type="number"><input id="aLoc" placeholder="Location"><textarea id="aDesc" placeholder="Details"></textarea><input type="file" id="aPhoto" accept="image/*"><button class="btn" onclick="postAd()">Publish Advert LIVE</button></div><div id="adsList"></div></div>
+<div id="status" class="page"><div class="card hideForOwner"><b>Post Status + Photo</b><input id="sText" placeholder="Status text"><input type="file" id="sPhoto" accept="image/*"><button class="btn" onclick="postStatus()">Post Status</button></div><div id="statusList"></div></div>
+<div id="chats" class="page"><div class="card"><b>💬 Chats - WhatsApp Format - Tap Person to Open</b><input id="chatSearch" placeholder="Phone / name"><button class="btn2" onclick="startChatByPhone()">Start New Chat</button><p class="small">Inside chat: Top has 📞 Voice Call, 🎥 Video Call. Bottom has 🎤 Hold to send Voice Mail.</p></div><div id="chatList"></div></div>
+<div id="friends" class="page"><div class="card hideForOwner"><b>👥 Add Friend Like Facebook</b><input id="frName" placeholder="Friend name"><input id="frPhone" placeholder="Friend phone"><button class="btn" onclick="addFriend()">➕ Send Friend Request</button></div><div class="card"><b>Requests</b><div id="frRequests"></div></div><div class="card"><b>My Friends</b><div id="frList"></div></div></div>
+<div id="learn" class="page"><div class="card hideForOwner"><b>📚 Create Class (Teacher)</b><input id="className" placeholder="Class e.g P.7 Maths"><button class="btn" onclick="createClass()">Create Classroom</button></div><div class="card"><b>Join Class</b><input id="joinClass" placeholder="Class Name"><button class="btn2" onclick="joinClass()">Join Classroom - Full Screen</button></div><div class="card"><b>Available Classes</b><div id="classList"></div></div><div class="card"><b>📝 Give Notes</b><input id="noteTitle" placeholder="Note title"><textarea id="noteText" placeholder="Write notes..."></textarea><input type="file" id="notePhoto" accept="image/*"><button class="btn" onclick="postNote()">Share Notes + Photo</button></div><div id="notesList"></div></div>
+<div id="apply" class="page"><div class="card"><b>📝 Online Application - Owner Only Sees</b><input id="apName" placeholder="Full Name"><input id="apPhone" placeholder="Phone"><select id="apType"><option>Learner Application</option><option>Teacher Application</option><option>Seller / Business Application</option><option>Job Application</option></select><textarea id="apWhy" placeholder="Why?"></textarea><input type="file" id="apPhoto" accept="image/*"><label><input type="checkbox" id="apAgree" style="width:auto"> I agree: true info, follow CHATUG rules, no fake adverts, no abuse.</label><button class="btn" onclick="submitApply()">Submit Application</button></div></div>
+<div id="map" class="page"><div class="card"><b>🗺️ Map + Satellite + GPS Tracker</b><button class="btn2" onclick="locateMe()">📍 My GPS - Track Me Now</button> <button class="btnY" onclick="toggleSat()">🛰️ Satellite ON/OFF</button><div id="gpsInfo" class="small">GPS: Not yet located. Allow Location.</div><div id="map" style="height:380px;margin-top:10px"></div><button class="btn" onclick="shareMyLocation()">📤 Share My Live Location</button></div></div>
+<div id="news" class="page"><div class="card"><b>📰 Live News + ⚽ Live Sports - Real Internet</b><button class="btn" onclick="loadNewsSports(true)">🔄 Refresh Live</button></div><div class="card"><b>⚽ Live Sports (ESPN)</b><div id="sportsList">Loading...</div></div><div class="card"><b>📰 Live News (BBC)</b><div id="newsList">Loading...</div></div></div>
+<div id="calls" class="page"><div class="card"><b>Direct Call - No Jitsi</b><input id="callPhone" placeholder="Phone"><button class="btn" onclick="directCall()">📞 Call Now</button></div></div>
+<div id="owner" class="page"><div class="card" style="background:#fff3cd"><b>👑 OWNER PRIVATE ONLY YOU</b><div id="stats"></div><button class="btn2" onclick="loadOwner()">Refresh All</button></div><div class="card"><b>Applications</b><div id="ownerApply"></div></div><div class="card"><b>All Bargains</b><div id="ownerBargain"></div></div><div class="card"><b>All Adverts</b><div id="ownerAds"></div></div><div class="card"><b>All Products</b><div id="ownerMarket"></div></div><div class="card"><b>All Feed</b><div id="ownerFeed"></div></div></div>
+
+<!-- WHATSAPP CHAT FULL SCREEN -->
+<div id="chatFull" class="full">
+<div class="waHead"><button onclick="closeFull('chatFull')" style="background:none;border:0;color:#fff;font-size:22px">←</button><div class="avatar" id="chatAvatar">U</div><div class="name"><b id="chatFullTitle">Chat</b><div class="small" id="chatOnline" style="color:#d4ffdf">Online • Last seen recently</div></div>
+<button class="iconBtn" onclick="startVoiceCall()" title="Voice Call">📞</button>
+<button class="iconBtn" onclick="startVideoCall()" title="Video Call">🎥</button>
+<button class="iconBtn" onclick="alert('Chat info: Tap name to see profile')">⋮</button></div>
+<div class="chatBox" id="chatBox"></div>
+<div class="chatInput"><input id="chatMsg" placeholder="Message"><input type="file" id="chatPhoto" accept="image/*" style="width:90px"><button class="btn2" onclick="sendChat()">Send ➤</button><button class="micBtn" id="micBtn" onmousedown="startVoiceMail(event)" onmouseup="stopVoiceMail(event)" ontouchstart="startVoiceMail(event)" ontouchend="stopVoiceMail(event)" title="Hold to record Voice Mail">🎤</button></div>
+<div id="micHint" class="small" style="text-align:center;background:#fff;padding:4px">Hold 🎤 to record Voice Mail • Release to send</div>
+</div>
+
+<!-- BARGAIN -->
+<div id="bargainFull" class="full"><div class="waHead"><span id="bargainTitle">💬 Bargain</span><button onclick="closeFull('bargainFull')" style="background:#fff;border:0;padding:8px 12px;border-radius:8px">✕</button></div><div style="padding:12px;overflow:auto"><div id="bargainInfo" class="card"></div><div class="card"><b>Your Offer</b><input id="offerPrice" type="number" placeholder="e.g 15000"><button class="btn" onclick="sendOffer()">Send Offer</button></div><div id="bargainList"></div><div class="card"><b>Seller Counter</b><input id="counterPrice" type="number" placeholder="Counter"><button class="btn2" onclick="sendCounter()">Send Counter</button> <button class="btn" onclick="acceptOffer()">✅ Accept - Deal Done</button></div></div></div>
+
+<!-- CLASSROOM -->
+<div id="classFull" class="full"><div class="waHead"><span id="classFullTitle">Classroom</span><button onclick="closeFull('classFull')" style="background:#fff;border:0;padding:8px 12px;border-radius:8px">✕ Leave</button></div><div style="padding:10px;overflow:auto"><div class="videoGrid"><video id="myVid" autoplay muted playsinline></video><video id="peerVid" autoplay playsinline></video></div><button class="btn2" onclick="startCamera()">🎥 Turn On My Camera</button><div class="card"><b>Class Chat</b><div id="classChat"></div><input id="classMsg" placeholder="Ask / Answer..."><button class="btn" onclick="sendClassMsg()">Send in Class</button></div></div></div>
+
+<!-- VIDEO / VOICE CALL FULL SCREEN LIKE WHATSAPP -->
+<div id="callFull" class="callFull">
+<div class="callTop"><b id="callName">Calling...</b><div id="callTimer" class="small">Ringing...</div><div id="callTypeLabel
